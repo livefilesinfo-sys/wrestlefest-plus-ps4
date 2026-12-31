@@ -2,8 +2,8 @@
  WWF WrestleFest Plus v3.0 (fan expansion by HeyBotcha)
 
  Backport to MAME 2003-Plus of the MAME 0.289 driver changes published with the
- patch (wrestlefest_plus_driver.patch, wfmusic.h). Online play: see wfnet.h and
- "Online play" below.
+ patch (wrestlefest_plus_driver.patch, wfmusic.h). Online play is left out: the
+ program sees no network engine and stays offline.
 
  The tile ROMs are expected in repacked form: duplicate tiles removed, an index
  of 32-bit little endian tile numbers, left pixel in the low nibble.
@@ -14,7 +14,6 @@
 #include "vidhrdw/generic.h"
 #include "cpu/m68000/m68000.h"
 #include "cpu/z80/z80.h"
-#include "wfnet.h"
 
 #define R_OKI    REGION_SOUND1
 #define R_VOX    REGION_SOUND2
@@ -39,11 +38,7 @@ enum { B_PRG = 1, B_DAT, B_XLO, B_XHI, B_LOOK0, B_LOOK1, B_Y, B_Z0, B_Z1, B_W0, 
 
 static struct tilemap *fg0_tilemap, *bg0_tilemap, *bg1_tilemap;
 static data16_t *fg0_ram, *bg0_ram, *bg1_ram;            /* text, layer 0 (4 bytes a tile), layer 1 (2 bytes a tile) */
-static data16_t *p_ext, *p_fg0, *p_work, *p_ram, *p_net;
-static data8_t *z80_ram;
-static int net_on;                                       /* playing together: buttons and switches come from wfnet */
-static UINT16 net_in[4];
-static UINT32 net_dsw[2];
+static data16_t *p_ext, *p_fg0, *p_work;
 static UINT16 ext_copy[0x200];
 static UINT16 scroll[4];
 static UINT16 p_bg, p_wide, p_front, p_bg1[2], p_on, look_sel[2], w_sel;
@@ -290,25 +285,15 @@ static WRITE8_HANDLER( oki_lo_w ) { oki_lo = data & 1; OKIM6295_set_bank_base(0,
 static WRITE8_HANDLER( oki_hi_w ) { oki_hi = data & 7; OKIM6295_set_bank_base(0, ((oki_hi << 1) | oki_lo) * 0x40000); }
 static WRITE8_HANDLER( snd_bank_w ) { snd_bank = data & 7; set_snd(); }
 
-static int port_r(int n)
-{
-	if (net_on)
-	{
-		if (n < 4) return ~net_in[n] & 0xff;
-		if (n == 4) return ((net_in[0] | net_in[1] | net_in[2] | net_in[3]) & 0x100) ? 0xfe : 0xff;
-		if (n >= 6) return net_dsw[n - 6];
-	}
-	return readinputport(n);
-}
 static READ16_HANDLER( inputs_r )
 {
 	switch (offset)
 	{
-	case 0: return ((port_r(0) | port_r(4) << 8) & 0xcfff) | ((port_r(7) & 0xc0) << 6);
-	case 1: return (port_r(1) & 0xc0ff) | 0xc000 | ((port_r(7) & 0x3f) << 8);
-	case 2: return (port_r(2) & 0xc0ff) | 0xc000 | ((port_r(6) & 0x3f) << 8);
+	case 0: return ((readinputport(0) | readinputport(4) << 8) & 0xcfff) | ((readinputport(7) & 0xc0) << 6);
+	case 1: return (readinputport(1) & 0xc0ff) | 0xc000 | ((readinputport(7) & 0x3f) << 8);
+	case 2: return (readinputport(2) & 0xc0ff) | 0xc000 | ((readinputport(6) & 0x3f) << 8);
 	}
-	return ((port_r(3) | port_r(5) << 8) & 0xfcff) | ((port_r(6) & 0xc0) << 2);
+	return ((readinputport(3) | readinputport(5) << 8) & 0xfcff) | ((readinputport(6) & 0xc0) << 2);
 }
 
 /*******************************************************************************
@@ -334,7 +319,7 @@ static ADDRESS_MAP_START( map, ADDRESS_SPACE_PROGRAM, 16 )
 	BANK(0x150000, 0x17ffff, 12)
 	AM_RANGE(0x180000, 0x18ffff) AM_READWRITE(pal_r, pal_w) AM_BASE(&paletteram16)
 	BANK(0x190000, 0x1bffff, 13)
-	AM_RANGE(0x1c0000, 0x1c3fff) AM_RAM AM_BASE(&p_ram)
+	AM_RANGE(0x1c0000, 0x1c3fff) AM_RAM
 	BANK(0x1d0000, 0x1fffff, 14)
 	BANK(0x200000, 0x3fffff, 1)
 	AM_RANGE(0x400000, 0x43ffff) AM_RAM AM_BASE(&p_work)
@@ -355,7 +340,7 @@ static ADDRESS_MAP_START( map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x4c0026, 0x4c0029) AM_WRITE(p_bg1_w)
 	AM_RANGE(0x4c002a, 0x4c002b) AM_WRITE(p_wsel_w)
 	AM_RANGE(0x4c002c, 0x4c002f) AM_WRITE(p_look_w)
-	AM_RANGE(0x4c0100, 0x4c01ff) AM_RAM AM_BASE(&p_net)      /* online play: words between the program and wfnet */
+	AM_RANGE(0x4c0100, 0x4c01ff) AM_RAM                /* online play mailbox: nobody answers */
 	BANK(0x4d0000, 0x4fffff, 9)
 	BANK(0x500000, 0x527fff, 3)
 	BANK(0x528000, 0x557fff, 5)
@@ -367,7 +352,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( map_sound, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READWRITE(MRA8_ROM, MWA8_ROM)
 	AM_RANGE(0x8000, 0xbfff) AM_READWRITE(MRA8_BANK15, MWA8_NOP)
-	AM_RANGE(0xc000, 0xc7ff) AM_RAM AM_BASE(&z80_ram)
+	AM_RANGE(0xc000, 0xc7ff) AM_RAM
 	AM_RANGE(0xc800, 0xc800) AM_WRITE(YM2151_register_port_0_w)
 	AM_RANGE(0xc801, 0xc801) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)
 	AM_RANGE(0xd800, 0xd800) AM_READWRITE(OKIM6295_status_0_r, OKIM6295_data_0_w)
@@ -637,168 +622,6 @@ static VIDEO_START( wwfwfestp )
 	return 0;
 }
 
-/*******************************************************************************
- Online play. The host makes a code, up to three friends type it in; then every
- copy starts from the same machine state and runs a frame only with everybody's
- buttons for it. The program has the screens; it talks through words at 4C0100.
-*******************************************************************************/
-extern int  (*online_frame)(void);                       /* mame2003.c: called before every frame, 0 = not yet */
-extern void (*online_stop)(void);
-size_t state_get_dump_size(void);
-bool retro_serialize(void *data, size_t size);
-bool retro_unserialize_now(const void *data, size_t size);
-
-enum { NW_CMD, NW_STATUS, NW_ERR, NW_MASK, NW_SLOT, NW_PING, NW_ONLINE, NW_HERE, NW_CODE };
-enum { NET_ALONE, NET_MEET, NET_PLAY };
-static int net_state, net_lost, net_sent, net_dups;
-static UINT8 *net_zero;                                  /* the machine before its first frame */
-static size_t net_zero_len;
-static UINT8 net_own[1024];                              /* a friend's own unlocks */
-static int net_guest;
-static UINT32 net_ver;
-
-static UINT32 fnv(UINT32 h, const void *p, size_t n)
-{
-	const UINT32 *d = (const UINT32 *)p;
-	for (n /= 4; n; n--) h = (h ^ *d++) * 16777619U;
-	return h;
-}
-
-static UINT32 net_version(void)                          /* same files, same rules */
-{
-	static const int r[] = { R_PRG, R_DAT, R_X, R_Y, R_Z, R_W, R_LOOK, R_SND, R_VOX, R_CROWD };
-	UINT32 h = fnv(2166136261U, "mame2003-plus wfp online 1  ", 28);
-	int i;
-	if (net_ver) return net_ver;
-	for (i = 0; i < (int)(sizeof(r) / sizeof(r[0])); i++) h = fnv(h, memory_region(r[i]), memory_region_length(r[i]));
-	for (i = 0; i < 2; i++) { const INT32 c = (INT32)(options.cpu_clock_scale[i] * 100); h = fnv(h, &c, 4); }
-	return net_ver = h ? h : 1;
-}
-
-static UINT32 net_hash(void)
-{
-	UINT32 h = 2166136261U;
-	h = fnv(h, p_ram, 0x4000); h = fnv(h, p_work, 0x40000); h = fnv(h, bg0_ram, 0x1000); h = fnv(h, bg1_ram, 0x1000);
-	h = fnv(h, fg0_ram, 0x2000); h = fnv(h, spriteram16, 0x2000); h = fnv(h, p_ext, 0x400); h = fnv(h, p_fg0, 0x1000);
-	h = fnv(h, generic_nvram16, 0x400); h = fnv(h, z80_ram, 0x800);
-	return h;
-}
-
-static void net_restart(const UINT8 *nv)                 /* back to the very first frame, with these unlocks */
-{
-	UINT8 keep[1024];
-	memcpy(keep, nv, sizeof(keep));
-	retro_unserialize_now(net_zero, net_zero_len);
-	memcpy(generic_nvram16, keep, sizeof(keep));
-	memset(p_net, 0, 0x100);
-}
-
-static void net_leave(void)                              /* also when the game is closed: before the unlocks are written */
-{
-	wfnet_end();
-	if (net_guest) memcpy(generic_nvram16, net_own, sizeof(net_own));
-	net_guest = net_on = 0;
-	net_state = NET_ALONE;
-}
-static void net_stop(void) { net_leave(); free(net_zero); net_zero = NULL; online_frame = NULL; online_stop = NULL; }
-
-static void net_over(int why) { net_leave(); net_restart((UINT8 *)generic_nvram16); net_lost = why; }
-
-static int net_frame(void)
-{
-	wfnet_info i;
-	int k;
-
-	if (!net_zero)                                       /* first call: nothing has run yet */
-	{
-		net_zero_len = state_get_dump_size();
-		net_zero = malloc(net_zero_len);
-		if (!net_zero || !retro_serialize(net_zero, net_zero_len)) { log_cb(RETRO_LOG_ERROR, LOGPRE "online play is not available\n"); online_frame = NULL; return 1; }
-		net_state = NET_ALONE; net_guest = net_on = net_lost = 0; net_ver = 0;
-	}
-
-	if (net_state == NET_ALONE)
-	{
-		p_net[NW_HERE] = 0x5746;
-		if (net_lost) { p_net[NW_STATUS] = 9; p_net[NW_ERR] = net_lost; net_lost = 0; }
-		if (p_net[NW_CMD])
-		{
-			const int cmd = p_net[NW_CMD];
-			p_net[NW_CMD] = 0;
-			if (cmd == 1 || cmd == 2)
-			{
-				char code[9];
-				for (k = 0; k < 8; k++) code[k] = p_net[NW_CODE + k] & 0x7f;
-				code[8] = 0;
-				p_net[NW_ERR] = 0; p_net[NW_MASK] = 1; p_net[NW_STATUS] = 1;
-				if (!wfnet_room(cmd == 1, code, net_version())) { p_net[NW_STATUS] = 9; p_net[NW_ERR] = cmd == 1 ? 1 : 2; }
-				else for (k = 0; k < 8; k++) p_net[NW_CODE + k] = (UINT8)code[k];
-			}
-			else if (cmd == 3) wfnet_go();
-			else { wfnet_end(); p_net[NW_STATUS] = p_net[NW_ERR] = p_net[NW_MASK] = 0; }
-		}
-		wfnet_poll(&i);
-		if (i.open)
-		{
-			p_net[NW_MASK] = i.mask; p_net[NW_SLOT] = i.slot; p_net[NW_PING] = i.ping; p_net[NW_ERR] = i.err;
-			p_net[NW_STATUS] = i.go ? 3 : i.err ? 9 : i.linked ? 2 : 1;
-			if (i.go)
-			{
-				wfnet_session s;
-				memset(&s, 0, sizeof(s));
-				s.dsw[0] = readinputport(6); s.dsw[1] = readinputport(7);
-				memcpy(s.nv, generic_nvram16, sizeof(s.nv));
-				memcpy(net_own, s.nv, sizeof(net_own));
-				net_guest = !i.host;
-				net_restart(s.nv);
-				net_state = NET_MEET; net_dups = 0;
-				wfnet_ready(&s);
-			}
-			else if (i.err) wfnet_end();
-		}
-		if (net_state == NET_ALONE) return 1;
-	}
-
-	if (net_state == NET_MEET)
-	{
-		wfnet_session s;
-		k = wfnet_started(&s);
-		if (k < 0 || ++net_dups > 60 * 60) { net_over(6); return 1; }
-		if (!k) return 0;
-		net_dsw[0] = s.dsw[0]; net_dsw[1] = s.dsw[1];
-		memcpy(generic_nvram16, s.nv, sizeof(s.nv));
-		memset(net_in, 0, sizeof(net_in));
-		net_on = 1; net_sent = net_dups = 0; net_state = NET_PLAY;
-	}
-
-	if (!net_sent)
-	{
-		UINT32 f;
-		memset(p_net, 0, 0x100);                         /* the same words on every copy */
-		p_net[NW_HERE] = 0x5746; p_net[NW_ONLINE] = 1; p_net[NW_MASK] = wfnet_mask();
-		if (wfnet_want_hash(&f))
-		{
-			wfnet_hash(f, net_hash());
-			wfnet_poll(&i);
-			if (i.bad) usrintf_showmessage_secs(3, "THE GAMES HAVE DRIFTED APART - PLEASE HOST AGAIN");
-		}
-		wfnet_put((~readinputport(0) & 0xbf) | ((~readinputport(4) & 1) << 8));
-		net_sent = 1;
-	}
-	k = wfnet_get(net_in, 30);
-	if (k < 0) { net_over(6); return 1; }
-	if (!k)
-	{
-		if (++net_dups == 50) usrintf_showmessage_secs(2, "WAITING FOR THE OTHER PLAYERS");
-		return 0;
-	}
-	net_sent = net_dups = 0;
-	return 1;
-}
-
-/* save states would tear the players apart */
-int wwfwfestp_together(void) { return net_state != NET_ALONE; }
-
 static MACHINE_INIT( wwfwfestp )
 {
 	memset(scroll, 0, sizeof(scroll));
@@ -910,7 +733,6 @@ static DRIVER_INIT( wwfwfestp )
 	state_save_register_UINT32("plus", 0, "sndqin", &sndq_in, 1);
 	state_save_register_UINT32("plus", 0, "sndqout", &sndq_out, 1);
 	state_save_register_func_postload(plus_postload);
-	online_frame = net_frame; online_stop = net_stop; net_state = NET_ALONE; net_on = 0;
 }
 
 /*******************************************************************************
