@@ -1,6 +1,6 @@
 # WrestleFest Plus for PS4 RetroArch
 
-**Status: beta, now being tested on a real PS4** · current version **0.1.0-beta.2** · [Changelog](CHANGELOG.md)
+**Status: beta, now being tested on a real PS4** · current version **0.1.0-beta.3** · [Changelog](CHANGELOG.md)
 
 This runs **WWF WrestleFest Plus v3.0**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
 
@@ -28,12 +28,30 @@ You need a PS4 with GoldHEN, RetroArch installed, and an FTP program.
 3. Choose **Load Content**, pick `wwfwfestp.zip`, then **Load Archive** (not Browse Archive).
 4. If it asks for a core, pick **Arcade (MAME 2003-Plus - WrestleFest Plus)**.
 
-Select inserts a coin. Options is start. Up to four players can play locally.
+Select inserts a coin. Options is start. Up to four players can play locally or online.
 
 **Three things that will trip you up**
 - The core file name ends in `_ps4`. The info file name must **not**. If it does, RetroArch asks for a core over and over and never lists this one.
 - Keep the name `wwfwfestp.zip` and don't unzip it. MAME finds the game by that name.
 - This ROM works only with this core, and `wwf.exe` can't use it, because the graphics are stored differently.
+
+## Play online
+
+Two to four players, in **Tag Match** and **Main Event Heroes** (the two modes the game offers it in).
+
+1. Everybody installs the same version of the core and the same ROM.
+2. **Host:** insert a coin, press start, pick the mode, then **HOST A GAME**. An 8-character code appears. Send it to your friends any way you like.
+3. **Friends:** same menu, **JOIN A FRIEND**. Up and down pick a letter, left and right move, button 1 connects.
+4. When everybody shows as HERE, the host picks **START THE GAME**. Everyone uses their own first controller.
+
+**How it works.** There is no game server. The consoles use free public services for a few seconds to swap encrypted addresses under the code (MQTT brokers from HiveMQ, EMQX and Mosquitto, and address lookup from Google and Cloudflare). After that, button presses go straight from console to console. PSN is not used, so a console that is kept off PSN can play as long as it has ordinary internet. Players in the same room can see each other's internet address, as in any direct game.
+
+**Limits**
+- Some routers and mobile or shared connections block direct links. The game then says it can't get through; try another player as host.
+- The farther apart the players are, the longer a button takes to act: about 50 ms at best, up to 250 ms.
+- One slow connection slows down everybody. If a player leaves, the others go on. If the host leaves, the game ends.
+- Save states and reset are off during an online game. A friend's own unlocks come back afterwards.
+- It can't play with the original Windows `wwf.exe`.
 
 ## Build it yourself
 
@@ -92,18 +110,20 @@ The new driver is [`src/wwfwfestp.c`](src/wwfwfestp.c), ported from the MAME 0.2
 | Sound | Two more voice and crowd chips, more banks for the original one, recorded stereo music, and extra music pages for the sound CPU |
 | Unlocks | Saved between sessions, like the original project |
 | Save states | Cover all of the new hardware |
+| Online play | [`src/wfnet.c`](src/wfnet.c), a C version of the patch's own network code with the same messages |
 
 One fix was needed in MAME 2003-Plus itself: loading a save state shut the core down in games that use its newer screen timing. See [`src/mame2003-plus.patch`](src/mame2003-plus.patch).
 
-**Left out:** online play and controller vibration.
+**Left out:** controller vibration.
 
 ## Testing
 
 Summary only. The full record, including what was *not* tested, is in [TESTING.md](TESTING.md).
 
 - **On a PC (Linux test build):** 96,000 frames of random four-player input across six runs, with memory-error checking on. No crashes and no memory errors.
+- **Online, on a PC:** two to four copies playing each other with random buttons, delay and lost packets. Every copy stayed identical.
 - **On the PS4 file:** every internal pointer and system import checked.
-- **On a real PS4:** the core loads and the game plays well so far. Beta testing is under way.
+- **On a real PS4:** the core loads and the game plays well so far. Beta testing is under way. Online play has not been tried on real consoles yet.
 
 ## Known limits
 
@@ -123,11 +143,12 @@ Open an issue with the game mode, the wrestlers, what happened, how many players
 | `src/wwfwfestp.c` | the new driver |
 | `src/wwfwfestp_roms.h` | file names and checksums the driver expects (no game data) |
 | `src/mame2003-plus.patch` | changes to existing MAME 2003-Plus files |
+| `src/wfnet.c`, `src/wfnet.h` | online play |
 | `src/driver_ps4.c`, `src/sljit_stub.c` | trims the core to the WrestleFest games |
 | `scripts/make_rom.py` | builds the ROM from your files |
 | `scripts/build_core.sh` | builds the core |
 | `scripts/check_oelf.py` | checks the finished PS4 file |
-| `test/` | the test program and the random-input script |
+| `test/` | the test program, the random-input script and the online tests |
 
 ## Credits and licenses
 

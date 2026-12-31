@@ -7,11 +7,30 @@ Newest first. Versions follow `major.minor.patch-beta.number` until the beta end
 Beta test on a real PS4 is under way.
 
 **Still to check**
+- [ ] Online: a first game between two real consoles over the internet
+- [ ] Online: two consoles at home, and routers that block direct connections
+- [ ] Online: PS4 with the Windows test core
 - [ ] Survivor Series, IC Title Run, The Circuit and History Mode
 - [ ] A full run of Main Event Heroes, with 2 to 4 players
 - [ ] Unlocks still there after closing RetroArch
 - [ ] Save and load a state on the PS4
 - [ ] Steady speed in the busiest scenes
+
+## 0.1.0-beta.3 - 2026-12-30
+
+**Added**
+- **Online play for 2 to 4 players** in Tag Match and Main Event Heroes. One player picks HOST A GAME and gets an 8-character code; friends pick JOIN A FRIEND and enter it. No server to run, no account, no port forwarding, no PSN.
+- On-screen messages when a player is slow, and when the copies no longer match.
+- A Windows build of the same core for testing (built, not yet run on a PC).
+- Test programs for online play: `test/net_test.py` and `test/net_servers.py`.
+
+**Changed**
+- Save states, reset and loading a state are switched off while playing online, because they would affect only one player.
+
+**Good to know**
+- Everybody needs beta.3. It can't play with the original Windows `wwf.exe`, which is a different emulator.
+- Only the `.self` file has to be replaced. The ROM and the info file are the same.
+- Tested between copies on one computer with simulated delay and packet loss, not yet between real consoles.
 
 ## 0.1.0-beta.2 - 2026-12-30
 
@@ -42,4 +61,4 @@ First version.
 - Some source files were compiled with a different list of sound and CPU chips than the rest. Every file now uses the same list.
 
 **Left out**
-- Online play and controller vibration.
+- Online play (added in beta.3) and controller vibration.
