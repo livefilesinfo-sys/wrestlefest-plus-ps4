@@ -38,7 +38,7 @@ enum { B_PRG = 1, B_DAT, B_XLO, B_XHI, B_LOOK0, B_LOOK1, B_Y, B_Z0, B_Z1, B_W0, 
 
 static struct tilemap *fg0_tilemap, *bg0_tilemap, *bg1_tilemap;
 static data16_t *fg0_ram, *bg0_ram, *bg1_ram;            /* text, layer 0 (4 bytes a tile), layer 1 (2 bytes a tile) */
-static data16_t *p_ext, *p_fg0, *p_work;
+static data16_t *p_ext, *p_fg0, *p_work, *p_ram;
 static UINT16 ext_copy[0x200];
 static UINT16 scroll[4];
 static UINT16 p_bg, p_wide, p_front, p_bg1[2], p_on, look_sel[2], w_sel;
@@ -319,7 +319,7 @@ static ADDRESS_MAP_START( map, ADDRESS_SPACE_PROGRAM, 16 )
 	BANK(0x150000, 0x17ffff, 12)
 	AM_RANGE(0x180000, 0x18ffff) AM_READWRITE(pal_r, pal_w) AM_BASE(&paletteram16)
 	BANK(0x190000, 0x1bffff, 13)
-	AM_RANGE(0x1c0000, 0x1c3fff) AM_RAM
+	AM_RANGE(0x1c0000, 0x1c3fff) AM_RAM AM_BASE(&p_ram)
 	BANK(0x1d0000, 0x1fffff, 14)
 	BANK(0x200000, 0x3fffff, 1)
 	AM_RANGE(0x400000, 0x43ffff) AM_RAM AM_BASE(&p_work)
@@ -582,6 +582,37 @@ static VIDEO_UPDATE( wwfwfestp )
 	else tilemap_draw(bitmap, cliprect, fg0_tilemap, 0, 0);
 }
 
+/* 3.1: the unlocks are written once they have changed and stood still for a second, not only when the
+   game is closed (a console can be switched off, or RetroArch closed, without asking) */
+static UINT32 save_seen, save_done;
+static int save_tick;
+static void autosave(void)
+{
+	UINT32 h = 2166136261U;
+	const UINT16 *d = generic_nvram16;
+	mame_file *file;
+	int i;
+	if (++save_tick % 60) return;
+	for (i = 0; i < 0x200; i++) h = (h ^ d[i]) * 16777619U;
+	if (save_tick == 60) { save_seen = save_done = h; return; }
+	if (h != save_seen) { save_seen = h; return; }
+	if (h == save_done) return;
+	save_done = h;
+	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1);
+	if (!file) return;
+	mame_fwrite(file, d, 0x400);
+	mame_fclose(file);
+}
+
+/* a ROM made from another patch version must not point outside the tiles */
+static void check_index(int ix, int tiles)
+{
+	UINT32 *p = (UINT32 *)memory_region(ix);
+	const UINT32 n = memory_region_length(ix) / 4, max = memory_region_length(tiles) / 128;
+	UINT32 i;
+	for (i = 0; i < n; i++) if (p[i] >= max) p[i] = 0;
+}
+
 /* interrupt 2 every 16 lines, interrupt 3 on line 248 */
 static void scanline(int line)
 {
@@ -593,10 +624,17 @@ static void scanline(int line)
 	}
 	if (line == 248)
 	{
-		const UINT8 f = p_work[0xe000 / 2] == 1;
+		UINT8 f = p_work[0xe000 / 2] == 1;
+		if (!f)                                          /* 3.1: a full ring (Rumble, Survivor Series) too */
+		{
+			int i, men = 0;
+			for (i = 0; i < 9; i++) men += p_ram[(0x5b0 + i * 0x10c) / 2] >> 15;
+			f = men >= 5;
+		}
 		force_partial_update(line - 1);
 		cpunum_set_input_line(0, 3, ASSERT_LINE);
-		if (f != p_fast) { p_fast = f; set_speed(); }     /* street mode: 30 MHz, everything else 18 */
+		if (f != p_fast) { p_fast = f; set_speed(); }     /* street mode and five men or more: 30 MHz, everything else 18 */
+		autosave();
 	}
 	next = line == 240 ? 248 : line == 248 ? 256 : line + 16;
 	if (next >= screen_height()) next = 0;
@@ -628,7 +666,7 @@ static MACHINE_INIT( wwfwfestp )
 	p_bg = p_front = p_bg1[0] = p_bg1[1] = 0;
 	p_wide = 0; apply_wide();
 	look_sel[0] = look_sel[1] = w_sel = 0;
-	p_fast = 0; sndq_in = sndq_out = 0; mus_playing = 0; mov_scene = -1;
+	save_tick = 0; p_fast = 0; sndq_in = sndq_out = 0; mus_playing = 0; mov_scene = -1;
 	memory_set_bankptr(B_PRG, memory_region(R_PRG));
 	memory_set_bankptr(B_DAT, memory_region(R_DAT));
 	memory_set_bankptr(B_XLO, memory_region(R_X));
@@ -650,6 +688,7 @@ static DRIVER_INIT( wwfwfestp )
 	const UINT8 *s = memory_region(R_SND);
 	int i, k, pass;
 
+	check_index(R_BGIX, R_BG); check_index(R_SPRIX, R_SPR);
 	bg_ix = (const UINT32 *)memory_region(R_BGIX); bg_n = memory_region_length(R_BGIX) / 4; bg_rom = memory_region(R_BG);
 	spr_ix = (const UINT32 *)memory_region(R_SPRIX); spr_n = memory_region_length(R_SPRIX) / 4; spr_rom = memory_region(R_SPR);
 	fg_rom = memory_region(R_FG);
