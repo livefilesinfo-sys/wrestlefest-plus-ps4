@@ -1,6 +1,6 @@
 # Testing
 
-What was tested, how, and what was not. Last updated 2026-12-30, version 0.1.0-beta.3.
+What was tested, how, and what was not. Last updated 2026-12-30, version 0.2.0-beta.1.
 
 ## 1. ROM
 

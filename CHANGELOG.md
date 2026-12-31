@@ -1,10 +1,8 @@
 # Changelog
 
-Newest first. Versions follow `major.minor.patch-beta.number` until the beta ends.
+Newest first. This is the online beta. The stable version has [its own changelog](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/blob/main/CHANGELOG.md).
 
 ## Unreleased
-
-Beta test on a real PS4 is under way.
 
 **Still to check**
 - [ ] Online: a first game between two real consoles over the internet
@@ -16,7 +14,9 @@ Beta test on a real PS4 is under way.
 - [ ] Save and load a state on the PS4
 - [ ] Steady speed in the busiest scenes
 
-## 0.1.0-beta.3 - 2026-12-30
+## 0.2.0-beta.1 - 2026-12-30
+
+First online test version. For a few minutes it was called 0.1.0-beta.3; it is the same code.
 
 **Added**
 - **Online play for 2 to 4 players** in Tag Match and Main Event Heroes. One player picks HOST A GAME and gets an 8-character code; friends pick JOIN A FRIEND and enter it. No server to run, no account, no port forwarding, no PSN.
@@ -28,7 +28,7 @@ Beta test on a real PS4 is under way.
 - Save states, reset and loading a state are switched off while playing online, because they would affect only one player.
 
 **Good to know**
-- Everybody needs beta.3. It can't play with the original Windows `wwf.exe`, which is a different emulator.
+- Everybody in a game needs this same version. The stable version has no online play. It can't play with the original Windows `wwf.exe`, which is a different emulator.
 - Only the `.self` file has to be replaced. The ROM and the info file are the same.
 - Tested between copies on one computer with simulated delay and packet loss, not yet between real consoles.
 
@@ -61,4 +61,4 @@ First version.
 - Some source files were compiled with a different list of sound and CPU chips than the rest. Every file now uses the same list.
 
 **Left out**
-- Online play (added in beta.3) and controller vibration.
+- Online play (added in 0.2.0-beta.1) and controller vibration.

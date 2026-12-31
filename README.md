@@ -1,6 +1,10 @@
-# WrestleFest Plus for PS4 RetroArch
+# WrestleFest Plus for PS4 RetroArch: online beta
 
-**Status: beta, now being tested on a real PS4** · current version **0.1.0-beta.3** · [Changelog](CHANGELOG.md)
+> **This is the online test version, 0.2.0-beta.1.** Online play has not been tried on real consoles yet. For normal play use the [**stable version**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4).
+
+**[Download the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.1/WrestleFestPlus-PS4-online-beta.zip)** · [All versions](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases) · [Changelog](CHANGELOG.md)
+
+Already have the stable version? Only the `.self` file changes. Both cores have the same file name, so one replaces the other. The ROM works with both.
 
 This runs **WWF WrestleFest Plus v3.0**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
 
@@ -158,6 +162,6 @@ Open an issue with the game mode, the wrestlers, what happened, how many players
 - **RetroArch**: the libretro team. PS4 port by OsirizX, OpenOrbis version by sealedace
 - **OpenOrbis**: the PS4 toolchain
 
-The parts keep their own licenses: MAME 2003-Plus uses the old MAME license, which **does not allow commercial use**. RetroArch is GPLv3. The WrestleFest Plus MAME changes were published under GPL-2.0. Because of that mix, this repo holds source code and scripts, not a ready-made core.
+The parts keep their own licenses: MAME 2003-Plus uses the old MAME license, which **does not allow commercial use**. RetroArch is GPLv3. The WrestleFest Plus MAME changes were published under GPL-2.0. The downloads are built by GitHub from the source in this repo, and each one links to its exact source.
 
 Free, not for sale. Not affiliated with or endorsed by Technos, WWE, Sony, HeyBotcha, or the MAME, libretro and OpenOrbis teams. All trademarks belong to their owners.
