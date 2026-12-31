@@ -15,6 +15,15 @@ crc = lambda d: '%08x' % zlib.crc32(d)
 SWAP = bytes(((i & 15) << 4) | (i >> 4) for i in range(256))
 
 
+def version(folder):
+    """v3.1.5 from the first line of the patch's readme; the newest patch in the folder is used"""
+    try:
+        head = open(os.path.join(folder, 'README.txt'), encoding='utf-8-sig', errors='replace').readline()
+        return tuple(map(int, re.search(r'v(\d+(?:\.\d+)*)', head).group(1).split('.')))
+    except (OSError, AttributeError):
+        return ()
+
+
 def checksums(ps1, name):
     i = ps1.index(name)
     return dict(re.findall(r"'([\w.\-]+)'\s*=\s*'([0-9a-f]{8})'", ps1[i:ps1.index('}', i)]))
@@ -82,13 +91,22 @@ def pack(chunks, size):
     return b''.join(tiles), index.tobytes()
 
 
+def pad(d, pieces):
+    """always the same length, so a core also takes the ROM of the next patch version"""
+    size = pieces * 0x1000000
+    if len(d) > size:
+        sys.exit('this patch version has more graphics than this script knows: get the newest one')
+    return d + bytes(size - len(d))
+
+
 def main(rom, patchdir, dst, header=None):
-    for root, _, names in os.walk(patchdir):
-        if 'install.ps1' in names:
-            patchdir = root
-            break
-    else:
-        sys.exit('install.ps1 not found in the patch folder')
+    found = sorted((root for root, _, names in os.walk(patchdir) if 'install.ps1' in names), key=version)
+    if not found:
+        sys.exit('install.ps1 not found: put the unzipped WrestleFest Plus patch in this folder')
+    if not os.path.isfile(rom):
+        sys.exit(rom + ' not found: put your WWF WrestleFest ROM (World set) in this folder')
+    patchdir = found[-1]
+    print('patch:', os.path.basename(os.path.abspath(patchdir)))
     ps1 = open(os.path.join(patchdir, 'install.ps1'), encoding='utf-8-sig').read()
     need, plus = checksums(ps1, '$need ='), checksums(ps1, '$plus =')
 
@@ -131,11 +149,11 @@ def main(rom, patchdir, dst, header=None):
     region('R_MUS', '0', [('plusmus.bin', get('plusmus.bin'))])
     print('sprites')
     tiles, index = pack(map(get, ('plusspr.bin', 'plusspr2.bin', 'plusspr3.bin')), 128)
-    region('R_SPR', '0', split('pspr', tiles))
+    region('R_SPR', '0', split('pspr', pad(tiles, 6)))
     region('R_SPRIX', '0', [('psprix.bin', index)])
     print('backgrounds')
     tiles, index = pack(map(get, ('plusbg.bin', 'plusbg2.bin', 'plusbg3.bin')), 128)
-    region('R_BG', '0', split('pbg', tiles))
+    region('R_BG', '0', split('pbg', pad(tiles, 2)))
     region('R_BGIX', '0', [('pbgix.bin', index)])
     region('R_FG', '0', [('pfg.bin', (get('plusfg.bin') + get('plusfg2.bin')).translate(SWAP))])
     for n in ('31e13-0.ic19', '31e14-0.ic18'):
