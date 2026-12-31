@@ -1,6 +1,24 @@
 # Testing
 
-What was tested, how, and what was not. Last updated 2026-12-30, version 0.2.0-beta.1.
+What was tested, how, and what was not. Last updated 2026-12-31, 0.2.0-beta.1 and 0.2.0-beta.2.
+
+## Update to WrestleFest Plus v3.1.5 (0.1.1 and 0.2.0-beta.2)
+
+| Check | Result |
+|---|---|
+| Patch files | 7 of 23 data files differ from v3.0; all match the patch's checksums. The refresh of December 31 changed two of them again |
+| Refreshed files: Manager Mode with four players, 14,000 frames of random input with memory-error checking | no crash, no memory error |
+| Refreshed files: online, two players, 5,000 frames, 2% lost | identical |
+| First v3.1.5 files: random four-player input with memory-error checking, 11,000 frames each: Royal Rumble, a tag match, a History Mode cage match, The Circuit | no crash, no memory error |
+| One save file with every arena unlocked, loaded in v3.0 and v3.1.5 | the four arenas looked at are open in both, and the file is unchanged afterwards |
+| The game's own save and load code in v3.0 and v3.1.5 | identical |
+| Program killed without warning after an unlock changed | already saved |
+| New core with an old v3.0 ROM | runs |
+| Online build: four players in Main Event Heroes, 9,000 frames, 20-30 ms delay, 2% lost | identical on all four |
+
+**On a real PS4:** stable 0.1.1 was tried on one. The online version was not.
+
+**Not tested:** Survivor Series and IC Title Run.
 
 ## 1. ROM
 
