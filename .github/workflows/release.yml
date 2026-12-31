@@ -53,7 +53,7 @@ jobs:
           WrestleFest Plus for PS4 RetroArch - $VERSION ($CHANNEL)
 
           No game files are included. Make the ROM from your own files once (Python 3):
-            python3 make_rom.py wwfwfest.zip WrestleFest_Plus_Patch_v3.0 wwfwfestp.zip
+            python3 make_rom.py wwfwfest.zip . wwfwfestp.zip
 
           Copy over FTP:
             wrestlefestplus_libretro_ps4.self   to  /data/self/retroarch/cores/
@@ -61,7 +61,8 @@ jobs:
             wwfwfestp.zip                       to  any games folder
 
           Close RetroArch completely and open it again, then Load Content.
-          Updating: only replace the .self file. The stable and online-beta cores have the
+          Updating: replace the .self file. For a new WrestleFest Plus patch, make a new
+          wwfwfestp.zip too. Unlocks stay on the PS4. The stable and online-beta cores have the
           same file name, so installing one replaces the other. The ROM works with both.
 
           Source code: https://github.com/$GITHUB_REPOSITORY/tree/v$VERSION
@@ -72,5 +73,5 @@ jobs:
       - name: Publish
         run: |
           if [ "$CHANNEL" = stable ]; then T="$VERSION - Stable (no online play)"; F=--latest; else T="$VERSION - Online play BETA"; F=--prerelease; fi
-          printf '\n---\nDownload **WrestleFestPlus-PS4-%s.zip** below and read INSTALL.txt. No game files are included: you need your own ROM and the WrestleFest Plus v3.0 patch.\n' "$CHANNEL" >> notes.md
+          printf '\n---\nDownload **WrestleFestPlus-PS4-%s.zip** below and read INSTALL.txt. No game files are included: you need your own ROM and the newest WrestleFest Plus patch.\n' "$CHANNEL" >> notes.md
           gh release create "v$VERSION" "WrestleFestPlus-PS4-$CHANNEL.zip" --target "$(git rev-parse HEAD)" --title "$T" --notes-file notes.md $F
