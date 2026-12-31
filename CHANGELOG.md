@@ -11,6 +11,26 @@ Newest first. Versions without `-beta` are stable. Online play is in its own bra
 - [ ] Save and load a state on the PS4
 - [ ] Steady speed in the busiest scenes
 
+## 0.1.1 - 2026-12-31
+
+**New: WrestleFest Plus v3.1.5**
+- The game is now made from the author's v3.1.5 patch, as refreshed on December 31. His [page](https://heybotgaming.itch.io/wrestlefest-plus) lists what changed.
+- **Unlocks are saved a second or two after you win them.** Before, they were saved only when the game was closed properly.
+- Less slowdown when five or more wrestlers are in the ring, as in the author's own version.
+
+**Updating**
+1. Leave the old version with Quick Menu → Close Content, so your last unlocks are saved.
+2. Replace the `.self` file.
+3. Make a new `wwfwfestp.zip` from the v3.1.5 patch and replace the old one.
+
+**Your unlocks stay.** Don't load save states from the old version.
+
+**Changed**
+- The ROM script always makes files of the same size, so this core also takes later patches that change only game data. It uses the newest patch in the folder and gives clearer messages.
+- Mixing a core and a ROM from different patch versions no longer reads outside the graphics.
+
+Tested on a PC, including Manager Mode, History Mode and The Circuit, and tried on a real PS4 before release. 0.1.0 is still on the releases page.
+
 ## 0.1.0 - 2026-12-30
 
 First stable version. Local play for 1 to 4 players, no online play.

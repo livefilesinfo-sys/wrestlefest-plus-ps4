@@ -1,8 +1,8 @@
 # WrestleFest Plus for PS4 RetroArch
 
-**Stable version 0.1.0** · [Changelog](CHANGELOG.md)
+**Stable version 0.1.1**, for WrestleFest Plus v3.1.5 · [Changelog](CHANGELOG.md)
 
-WWF WrestleFest Plus v3.0, HeyBotcha's fan expansion of the 1991 arcade game, running on a jailbroken PS4 with RetroArch.
+WWF WrestleFest Plus v3.1.5, HeyBotcha's fan expansion of the 1991 arcade game, running on a jailbroken PS4 with RetroArch.
 
 ## Install guide
 
@@ -12,7 +12,7 @@ No experience needed. Allow about 20 minutes. **You don't have to compile anythi
 
 - A jailbroken PS4 running **GoldHEN**, with **RetroArch** installed and opened at least once
 - A Windows, Mac or Linux computer on the same home network as the PS4
-- Your own **`wwfwfest.zip`** (WWF WrestleFest, World version) and the **WrestleFest Plus v3.0 patch** from its author. They are not in this repo and can't be provided here.
+- Your own **`wwfwfest.zip`** (WWF WrestleFest, World version) and the **WrestleFest Plus patch, v3.1.5**, from [the author's page](https://heybotgaming.itch.io/wrestlefest-plus). It was refreshed on December 31, 2026 under the same number, so download it again if yours is older. Take the download called **WrestleFest Plus Patch (MAME build, Windows)**, also on a Mac or Linux. They are not in this repo and can't be provided here.
 
 ### Step 1. Put everything in one folder
 
@@ -29,7 +29,7 @@ WrestleFestPlus-PS4
 ├── wrestlefestplus_libretro_ps4.self
 ├── wrestlefestplus_libretro.info
 ├── wwfwfest.zip                      <- yours, still zipped
-└── WrestleFest_Plus_Patch_v3.0       <- the patch, unzipped
+└── WrestleFest_Plus_Patch_v3.1.5     <- the patch, unzipped
 ```
 
 ### Step 2. Make the game file
@@ -119,7 +119,11 @@ If `/data/games` doesn't exist, open `/data`, right-click on the right side, cho
 4. If it asks for a core, pick **Arcade (MAME 2003-Plus - WrestleFest Plus)**.
 5. **Select** inserts a coin (usually a press on the touchpad). **Options** is start. Up to four players can play.
 
-**Updating later:** download the new version and replace only the `.self` file. You keep the same game file.
+**Updating later**
+- **New version here:** replace the `.self` file.
+- **New WrestleFest Plus patch:** repeat Steps 1 and 2 with the new patch, then replace `wwfwfestp.zip` on the PS4.
+
+You keep your unlocks either way, see [below](#do-i-lose-my-unlocks-when-i-update).
 
 ### If something goes wrong
 
@@ -127,8 +131,9 @@ If `/data/games` doesn't exist, open `/data`, right-click on the right side, cho
 |---|---|
 | `python` is not recognized, or not found | Install Python (Step 2), then close the black window and open it again |
 | `can't open file ... make_rom.py` | The window is in the wrong folder. Open it from the folder that has `make_rom.py` in it |
-| `No such file or directory: 'wwfwfest.zip'` | Your ROM isn't in that folder, or has another name |
+| `wwfwfest.zip not found` | Your ROM isn't in that folder, or has another name |
 | `install.ps1 not found` | The patch isn't in the folder, or is still zipped |
+| "Warnings flagged during ROM loading" | The game file and the core are from different versions. Update both |
 | `missing from your ROM (World set needed)` | It's a different version of WrestleFest. You need the World set |
 | `damaged patch file` | Get the patch again |
 | FileZilla can't connect | Check the IP address, the port `2121`, and that the FTP server is on. Both devices must be on the same network |
@@ -171,23 +176,38 @@ Then carry on with Step 3.
 
 </details>
 
+## Do I lose my unlocks when I update?
+
+**No.** Arenas, outfits and other progress are kept on the PS4 in their own small file, normally here:
+
+`/data/retroarch/savefiles/mame2003-plus/nvram/wwfwfestp.nv`
+
+Replacing the core or the game file doesn't touch it. The same file works with patch v3.0, patch v3.1.5, and both the stable and the online core.
+
+- **Coming from core 0.1.0 or the first online beta?** Those save only when the game is closed properly. With those, always leave the game with **Quick Menu → Close Content**. Closing the whole RetroArch app from the PS4 menu can lose what you just won.
+- **From this version on,** unlocks are saved about a second or two after you win them.
+- **Don't delete RetroArch's data** or uninstall RetroArch. To be safe, copy the file above to your computer over FTP. Copying it back restores everything.
+- **Don't load an old save state** (the RetroArch snapshot feature) after updating. It belongs to the old version, and it also brings back the unlocks from that moment.
+
+This holds as long as the patch's author keeps the same save format. That was checked for v3.0 and v3.1.5.
+
 ## All versions
 
 | Version | For | Get it |
 |---|---|---|
-| **0.1.0 Stable** | Everybody. Local play for up to 4 players | [**Download**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/WrestleFestPlus-PS4-stable.zip) |
-| **0.2.0-beta.1 Online beta** | Testers. Adds online play, not tried on real consoles yet | [Download](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.1/WrestleFestPlus-PS4-online-beta.zip) · [source and guide](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/tree/online-beta) |
+| **0.1.1 Stable** | Everybody. Local play for up to 4 players | [**Download**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/WrestleFestPlus-PS4-stable.zip) |
+| **0.2.0-beta.2 Online beta** | Testers. Adds online play, not tried on real consoles yet | [Download](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.2/WrestleFestPlus-PS4-online-beta.zip) · [source and guide](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/tree/online-beta) |
 
 The stable link always gives the newest stable version. All versions are on the [releases page](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases). No game files are included in any of them.
 
 ## What this is
 
-This runs **WWF WrestleFest Plus v3.0**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
+This runs **WWF WrestleFest Plus v3.1.5**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
 
 1. **A MAME core.** MAME 2003-Plus with a new driver for the extra hardware WrestleFest Plus needs, linked into a PS4 RetroArch core file.
 2. **A ROM script.** It turns your own WrestleFest ROM and the official patch into one `wwfwfestp.zip` that uses less than half the memory.
 
-> **No game files are in this repo.** You need your own `wwfwfest.zip` (the World set) and the WrestleFest Plus v3.0 patch from its author.
+> **No game files are in this repo.** You need your own `wwfwfest.zip` (the World set) and the WrestleFest Plus v3.1.5 patch from its author.
 
 ## Why a patched ROM isn't enough
 
@@ -215,16 +235,16 @@ WrestleFest Plus is more than a ROM hack. Its author added hardware the arcade b
 2. **Applies the patch.** `31j10.bps` changes one chip, `31j10.ic73`. The result must have the checksum the official installer expects, `ef97828c`.
 3. **Removes duplicate graphics.** Most of the sprite and background space is empty or repeated tiles. Each different tile is stored once, and an index says which tile goes where. Every tile is compared with the original as it is packed.
 4. **Swaps the two pixels in each graphics byte** to the order MAME 2003-Plus draws fastest.
-5. **Splits large graphics into 16 MB pieces**, so loading never needs a huge temporary buffer.
+5. **Splits large graphics into 16 MB pieces**, so loading never needs a huge temporary buffer. The pieces are always the same size, so the core also accepts later patch versions that change only game data.
 6. **Writes one zip** with all 40 files and tests it.
 
 | | Before | After |
 |---|---:|---:|
-| Sprite tiles | 2,621,440 | 753,069 |
-| Sprite memory, with index | 335.5 MB | 106.9 MB |
+| Sprite tiles | 2,621,440 | 753,870 |
+| Sprite memory, with index | 335.5 MB | 111.1 MB |
 | Background tiles | 393,216 | 158,977 |
-| Background memory, with index | 50.3 MB | 21.9 MB |
-| **Whole game, unpacked** | **487 MB** | **230 MB** |
+| Background memory, with index | 50.3 MB | 35.1 MB |
+| **Whole game, unpacked** | **487 MB** | **247 MB** |
 
 Nothing is cut or recompressed with loss. Music, voices, films and program code are the original bytes.
 
@@ -234,13 +254,13 @@ The new driver is [`src/wwfwfestp.c`](src/wwfwfestp.c), ported from the MAME 0.2
 
 | Area | What it does |
 |---|---|
-| Main CPU | Runs at 18 MHz instead of 12, and 30 MHz in Main Event Heroes |
+| Main CPU | Runs at 18 MHz instead of 12, and 30 MHz in Main Event Heroes and when five or more wrestlers are in the ring |
 | Program | Extra program and data space with switchable banks, plus 408 words of program patches that the game turns on and off |
 | Graphics | Extra sprite, background and text tiles with hundreds of extra palettes |
 | Wide camera | Screen switches between 320x240 and 384x288 for Main Event Heroes |
 | Films | Animated story scenes |
 | Sound | Two more voice and crowd chips, more banks for the original one, recorded stereo music, and extra music pages for the sound CPU |
-| Unlocks | Saved between sessions, like the original project |
+| Unlocks | Saved a second or two after they change, and when the game closes |
 | Save states | Cover all of the new hardware |
 
 One fix was needed in MAME 2003-Plus itself: loading a save state shut the core down in games that use its newer screen timing. See [`src/mame2003-plus.patch`](src/mame2003-plus.patch).
@@ -253,11 +273,11 @@ Summary only. The full record, including what was *not* tested, is in [TESTING.m
 
 - **On a PC (Linux test build):** 96,000 frames of random four-player input across six runs, with memory-error checking on. No crashes and no memory errors.
 - **On the PS4 file:** every internal pointer and system import checked.
-- **On a real PS4:** the core loads and the game plays well so far. Testing goes on, see the [changelog](CHANGELOG.md).
+- **On a real PS4:** 0.1.0 and 0.1.1 were both played on one before release. Testing goes on, see the [changelog](CHANGELOG.md).
 
 ## Known limits
 
-- Not tested yet: Survivor Series, IC Title Run, The Circuit, History Mode.
+- Not tested yet: Survivor Series, IC Title Run.
 - Speed has not been measured on a PS4.
 - The picture and sound were not compared side by side with `wwf.exe`. The port follows its published source.
 - The first frame can flash red for an instant when the game starts.
