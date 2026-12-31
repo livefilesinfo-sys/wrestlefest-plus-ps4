@@ -46,7 +46,7 @@ python3 scripts/make_rom.py wwfwfest.zip WrestleFest_Plus_Patch_v3.0 wwfwfestp.z
 **The core** (64-bit Linux with git, curl, make, python3, gcc, clang, lld and llvm):
 
 ```
-scripts/build_core.sh
+bash scripts/build_core.sh
 ```
 
 It downloads fixed versions of the sources below, so everyone builds from the same code. The results land in `out/`.
