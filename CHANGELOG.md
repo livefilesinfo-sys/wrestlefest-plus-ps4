@@ -18,7 +18,7 @@ First stable version. Local play for 1 to 4 players, no online play.
 - The core is built from the same source as 0.1.0-beta.2, which works well on a real PS4.
 - Ready-made downloads on the releases page.
 
-Not everything has been tested: Survivor Series, IC Title Run, The Circuit and History Mode are still on the list above.
+Not tested yet: Survivor Series, IC Title Run, The Circuit and History Mode.
 
 ## 0.1.0-beta.2 - 2026-12-30
 
