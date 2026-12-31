@@ -1,0 +1,14 @@
+# game files and builds never go in here
+*.zip
+*.self
+*.oelf
+*.elf
+*.bin
+*.bps
+*.so
+*.o
+*.a
+work/
+out/
+shots/
+harness
