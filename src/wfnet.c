@@ -173,7 +173,7 @@ typedef struct
 	FILE *log;
 	/* the room */
 	int linked, go_on, ready, err; char code[9]; uint32_t ver, born, lastknock, lastoffer, laststun, lastpunch;
-	uint8_t mask, startmask;
+	uint8_t mask, startmask; int mode, nother; uint32_t others[16];
 	int keyed; uint8_t kenc[32], kmac[32]; char topic[40];
 	broker_t br[NBROK]; int nbr; struct { int n; uint8_t b[128]; } box[16]; uint32_t boxn;   /* newest notes to send */
 	name_t stun[2]; int nstun, ndns; addr_t dnsa[3];
@@ -537,6 +537,7 @@ static void recv_one(net_t *t, const addr_t *a, const uint8_t *d, int len)
 			{
 				int why = t->started || t->go_on ? 5 : v != t->ver ? 4 : 0;
 				if (!why) { for (i = 1; i < MAXP && k < 0; i++) if (!t->p[i].used) k = i; if (k < 0) why = 5; }
+				if (why == 4) { for (i = 0; i < t->nother && t->others[i] != id; i++) {} if (i == t->nother && i < 16) { t->others[t->nother++] = id; say(t, "a friend with another version: %08x, here %08x", v, t->ver); } }
 				if (why) { out_t o; head(t, &o, T_FULL); p8(&o, (uint8_t)why); out(t, a, &o); return; }
 				memset(&t->p[k], 0, sizeof t->p[k]); t->p[k].used = t->p[k].on = 1; t->p[k].id = id; say(t, "player %d is here", k + 1);
 			}
@@ -545,7 +546,7 @@ static void recv_one(net_t *t, const addr_t *a, const uint8_t *d, int len)
 			{
 				uint8_t mask = 1; int c = 1, top = 0, ok = 1; uint32_t w = 0; out_t o;
 				for (i = 1; i < MAXP; i++) if (t->p[i].used) { mask |= (uint8_t)(1 << i); c++; top = i; if (t->p[i].samples < 8 || !t->p[i].ready) ok = 0; if (t->p[i].rtt > w) w = t->p[i].rtt; }
-				head(t, &o, T_WELCOME); p32(&o, ts); p8(&o, (uint8_t)k); p8(&o, mask); p8(&o, (uint8_t)t->go_on); out(t, a, &o);
+				head(t, &o, T_WELCOME); p32(&o, ts); p8(&o, (uint8_t)k); p8(&o, mask); p8(&o, (uint8_t)t->go_on); p16(&o, (uint16_t)t->mode); out(t, a, &o);
 				if (ok && t->go_on && t->ready && c > 1) { t->n = top + 1; t->startmask = mask; t->delay = (int)(w * 10 / 174) + 3; if (t->delay > 14) t->delay = 14; go(t); }
 			}
 			if (t->started) startmsg(t, k);
@@ -581,6 +582,7 @@ static void recv_one(net_t *t, const addr_t *a, const uint8_t *d, int len)
 	{
 		const uint32_t q = now - g32(&r); const int s = g8(&r); const uint8_t mask = g8(&r), g = g8(&r);
 		if (r.bad || s < 1 || s >= MAXP) return;
+		{ const uint16_t md = g16(&r); if (!r.bad) t->mode = md; }
 		if (g && !t->go_on) { t->go_on = 1; say(t, "the host starts the game"); }
 		t->mask = mask; t->slot = s; t->myrtt = t->mysamples ? (q > t->myrtt ? q : (t->myrtt * 7 + q) / 8) : q; t->mysamples++;
 	}
@@ -670,7 +672,7 @@ static void *entry(void *x) { run((net_t *)x); return NULL; }
 
 static int envi(const char *n) { const char *e = getenv(n); return e ? atoi(e) : 0; }
 
-int wfnet_room(int host, char code[9], uint32_t version)
+int wfnet_room(int host, char code[9], uint32_t version, uint16_t mode)
 {
 	net_t *t; const char *e; name_t d[3]; int i; SOCKET q; addr_t me; slen l;
 	wfnet_end(); stir();
@@ -680,7 +682,7 @@ int wfnet_room(int host, char code[9], uint32_t version)
 	if (host) { for (i = 0; i < 8; i++) code[i] = ALPHA[rnd() & 31]; code[8] = 0; if ((e = getenv("WFNET_CODE")) && strlen(e) == 8) memcpy(code, e, 8); }
 	else for (i = 0; i < 8; i++) { if (code[i] >= 'a' && code[i] <= 'z') code[i] -= 32; if (!code[i] || !strchr(ALPHA, code[i])) return 0; }
 	t = calloc(1, sizeof *t); if (!t) return 0;
-	memcpy(t->code, code, 8); t->host = host; t->linked = host; t->ver = version; t->delay = 3; t->n = 1; t->mask = t->startmask = 1; t->myid = rnd();
+	memcpy(t->code, code, 8); t->host = host; t->linked = host; t->ver = version; t->mode = host ? mode : -1; t->delay = 3; t->n = 1; t->mask = t->startmask = 1; t->myid = rnd();
 	for (i = 0; i < 12; i++) t->txid[i] = (uint8_t)rnd();
 	t->lag = envi("WFNET_LAG"); t->jit = envi("WFNET_JIT"); t->loss = envi("WFNET_LOSS"); if ((e = getenv("WFNET_LOG"))) t->log = fopen(e, "w");
 	{
@@ -713,8 +715,8 @@ int wfnet_room(int host, char code[9], uint32_t version)
 }
 void wfnet_poll(wfnet_info *i)
 {
-	net_t *t = N; memset(i, 0, sizeof *i); if (!t) return;
-	LOCK(&t->m); i->open = 1; i->host = t->host; i->linked = t->linked && !t->over && (!t->host || online(t) > 0); i->go = t->go_on; i->err = t->err; i->mask = t->mask; i->slot = t->slot; i->ping = (int)t->myrtt; i->bad = t->bad; UNLOCK(&t->m);
+	net_t *t = N; memset(i, 0, sizeof *i); i->mode = -1; if (!t) return;
+	LOCK(&t->m); i->open = 1; i->host = t->host; i->linked = t->linked && !t->over && (!t->host || online(t) > 0); i->go = t->go_on; i->err = t->err; i->mask = t->mask; i->slot = t->slot; i->ping = (int)t->myrtt; i->bad = t->bad; i->mode = t->mode; i->other = t->nother; UNLOCK(&t->m);
 }
 void wfnet_go(void) { net_t *t = N; if (!t) return; LOCK(&t->m); if (t->host && t->mask > 1 && !t->go_on) { t->go_on = 1; say(t, "go"); } UNLOCK(&t->m); }
 void wfnet_ready(const wfnet_session *s) { net_t *t = N; if (!t) return; LOCK(&t->m); t->ses = *s; t->ready = 1; UNLOCK(&t->m); }

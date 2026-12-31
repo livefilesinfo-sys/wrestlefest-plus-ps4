@@ -597,6 +597,38 @@ static VIDEO_UPDATE( wwfwfestp )
 	else tilemap_draw(bitmap, cliprect, fg0_tilemap, 0, 0);
 }
 
+/* 3.1: the unlocks are written once they have changed and stood still for a second, not only when the
+   game is closed (a console can be switched off, or RetroArch closed, without asking) */
+static int net_guest;                                    /* online, and not the host: never writes the host's unlocks */
+static UINT32 save_seen, save_done;
+static int save_tick;
+static void autosave(void)
+{
+	UINT32 h = 2166136261U;
+	const UINT16 *d = generic_nvram16;
+	mame_file *file;
+	int i;
+	if (net_guest || ++save_tick % 60) return;
+	for (i = 0; i < 0x200; i++) h = (h ^ d[i]) * 16777619U;
+	if (save_tick == 60) { save_seen = save_done = h; return; }
+	if (h != save_seen) { save_seen = h; return; }
+	if (h == save_done) return;
+	save_done = h;
+	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1);
+	if (!file) return;
+	mame_fwrite(file, d, 0x400);
+	mame_fclose(file);
+}
+
+/* a ROM made from another patch version must not point outside the tiles */
+static void check_index(int ix, int tiles)
+{
+	UINT32 *p = (UINT32 *)memory_region(ix);
+	const UINT32 n = memory_region_length(ix) / 4, max = memory_region_length(tiles) / 128;
+	UINT32 i;
+	for (i = 0; i < n; i++) if (p[i] >= max) p[i] = 0;
+}
+
 /* interrupt 2 every 16 lines, interrupt 3 on line 248 */
 static void scanline(int line)
 {
@@ -608,10 +640,17 @@ static void scanline(int line)
 	}
 	if (line == 248)
 	{
-		const UINT8 f = p_work[0xe000 / 2] == 1;
+		UINT8 f = p_work[0xe000 / 2] == 1;
+		if (!f)                                          /* 3.1: a full ring (Rumble, Survivor Series) too */
+		{
+			int i, men = 0;
+			for (i = 0; i < 9; i++) men += p_ram[(0x5b0 + i * 0x10c) / 2] >> 15;
+			f = men >= 5;
+		}
 		force_partial_update(line - 1);
 		cpunum_set_input_line(0, 3, ASSERT_LINE);
-		if (f != p_fast) { p_fast = f; set_speed(); }     /* street mode: 30 MHz, everything else 18 */
+		if (f != p_fast) { p_fast = f; set_speed(); }     /* street mode and five men or more: 30 MHz, everything else 18 */
+		autosave();
 	}
 	next = line == 240 ? 248 : line == 248 ? 256 : line + 16;
 	if (next >= screen_height()) next = 0;
@@ -654,7 +693,7 @@ static int net_state, net_lost, net_sent, net_dups;
 static UINT8 *net_zero;                                  /* the machine before its first frame */
 static size_t net_zero_len;
 static UINT8 net_own[1024];                              /* a friend's own unlocks */
-static int net_guest;
+static int net_guest, net_other, net_told;
 static UINT32 net_ver;
 
 static UINT32 fnv(UINT32 h, const void *p, size_t n)
@@ -667,7 +706,7 @@ static UINT32 fnv(UINT32 h, const void *p, size_t n)
 static UINT32 net_version(void)                          /* same files, same rules */
 {
 	static const int r[] = { R_PRG, R_DAT, R_X, R_Y, R_Z, R_W, R_LOOK, R_SND, R_VOX, R_CROWD };
-	UINT32 h = fnv(2166136261U, "mame2003-plus wfp online 1  ", 28);
+	UINT32 h = fnv(2166136261U, "mame2003-plus wfp online 2  ", 28);
 	int i;
 	if (net_ver) return net_ver;
 	for (i = 0; i < (int)(sizeof(r) / sizeof(r[0])); i++) h = fnv(h, memory_region(r[i]), memory_region_length(r[i]));
@@ -730,8 +769,8 @@ static int net_frame(void)
 				char code[9];
 				for (k = 0; k < 8; k++) code[k] = p_net[NW_CODE + k] & 0x7f;
 				code[8] = 0;
-				p_net[NW_ERR] = 0; p_net[NW_MASK] = 1; p_net[NW_STATUS] = 1;
-				if (!wfnet_room(cmd == 1, code, net_version())) { p_net[NW_STATUS] = 9; p_net[NW_ERR] = cmd == 1 ? 1 : 2; }
+				p_net[NW_ERR] = 0; p_net[NW_MASK] = 1; p_net[NW_STATUS] = 1; net_other = net_told = 0;
+				if (!wfnet_room(cmd == 1, code, net_version(), generic_nvram16[0x1f8])) { p_net[NW_STATUS] = 9; p_net[NW_ERR] = cmd == 1 ? 1 : 2; }
 				else for (k = 0; k < 8; k++) p_net[NW_CODE + k] = (UINT8)code[k];
 			}
 			else if (cmd == 3) wfnet_go();
@@ -740,6 +779,15 @@ static int net_frame(void)
 		wfnet_poll(&i);
 		if (i.open)
 		{
+			/* 3.1.5: say what is the matter. 4883F0 = which game the host opened, 4883F2 = whose page this player is on */
+			if (i.err == 4) usrintf_showmessage_secs(8, "YOUR FRIEND HAS ANOTHER VERSION - BOTH GET THE NEWEST");
+			else if (i.host && i.other > net_other) { net_other = i.other; usrintf_showmessage_secs(8, "A FRIEND HAS ANOTHER VERSION - BOTH GET THE NEWEST"); }
+			else if (!i.host && i.linked && i.mode >= 0 && !net_told)
+			{
+				const int sn = i.mode == 0x534e;
+				net_told = 1;
+				if (sn != (generic_nvram16[0x1f9] == 0x534e)) usrintf_showmessage_secs(8, sn ? "YOUR FRIEND HOSTS SATURDAY NIGHT'S MAIN EVENT" : "YOUR FRIEND HOSTS MAIN EVENT HEROES");
+			}
 			p_net[NW_MASK] = i.mask; p_net[NW_SLOT] = i.slot; p_net[NW_PING] = i.ping; p_net[NW_ERR] = i.err;
 			p_net[NW_STATUS] = i.go ? 3 : i.err ? 9 : i.linked ? 2 : 1;
 			if (i.go)
@@ -805,7 +853,7 @@ static MACHINE_INIT( wwfwfestp )
 	p_bg = p_front = p_bg1[0] = p_bg1[1] = 0;
 	p_wide = 0; apply_wide();
 	look_sel[0] = look_sel[1] = w_sel = 0;
-	p_fast = 0; sndq_in = sndq_out = 0; mus_playing = 0; mov_scene = -1;
+	save_tick = 0; p_fast = 0; sndq_in = sndq_out = 0; mus_playing = 0; mov_scene = -1;
 	memory_set_bankptr(B_PRG, memory_region(R_PRG));
 	memory_set_bankptr(B_DAT, memory_region(R_DAT));
 	memory_set_bankptr(B_XLO, memory_region(R_X));
@@ -827,6 +875,7 @@ static DRIVER_INIT( wwfwfestp )
 	const UINT8 *s = memory_region(R_SND);
 	int i, k, pass;
 
+	check_index(R_BGIX, R_BG); check_index(R_SPRIX, R_SPR);
 	bg_ix = (const UINT32 *)memory_region(R_BGIX); bg_n = memory_region_length(R_BGIX) / 4; bg_rom = memory_region(R_BG);
 	spr_ix = (const UINT32 *)memory_region(R_SPRIX); spr_n = memory_region_length(R_SPRIX) / 4; spr_rom = memory_region(R_SPR);
 	fg_rom = memory_region(R_FG);
