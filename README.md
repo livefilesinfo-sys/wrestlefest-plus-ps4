@@ -2,14 +2,176 @@
 
 **Stable version 0.1.0** · [Changelog](CHANGELOG.md)
 
-This runs **WWF WrestleFest Plus v3.0**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
+WWF WrestleFest Plus v3.0, HeyBotcha's fan expansion of the 1991 arcade game, running on a jailbroken PS4 with RetroArch.
 
-1. **A MAME core.** MAME 2003-Plus with a new driver for the extra hardware WrestleFest Plus needs, linked into a PS4 RetroArch core file.
-2. **A ROM script.** It turns your own WrestleFest ROM and the official patch into one `wwfwfestp.zip` that uses less than half the memory.
+## Install guide
 
-> **No game files are in this repo.** You need your own `wwfwfest.zip` (the World set) and the WrestleFest Plus v3.0 patch from its author.
+No experience needed. Allow about 20 minutes. **You don't have to compile anything:** the download has the finished PS4 file. Your computer only has to make the game file, and one command does that.
 
-## Download
+### What you need
+
+- A jailbroken PS4 running **GoldHEN**, with **RetroArch** installed and opened at least once
+- A Windows, Mac or Linux computer on the same home network as the PS4
+- Your own **`wwfwfest.zip`** (WWF WrestleFest, World version) and the **WrestleFest Plus v3.0 patch** from its author. They are not in this repo and can't be provided here.
+
+### Step 1. Put everything in one folder
+
+1. **[Download the stable version](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/WrestleFestPlus-PS4-stable.zip)** and unzip it.
+2. Open the **WrestleFestPlus-PS4** folder. The right one has a file called `make_rom.py` in it.
+3. Copy your `wwfwfest.zip` into it. **Don't unzip this one.**
+4. **Unzip** the WrestleFest Plus patch and copy its whole folder in too.
+
+It should look like this:
+
+```
+WrestleFestPlus-PS4
+├── make_rom.py
+├── wrestlefestplus_libretro_ps4.self
+├── wrestlefestplus_libretro.info
+├── wwfwfest.zip                      <- yours, still zipped
+└── WrestleFest_Plus_Patch_v3.0       <- the patch, unzipped
+```
+
+### Step 2. Make the game file
+
+Click your system:
+
+<details>
+<summary><b>Windows</b></summary>
+
+1. Install Python from **[python.org/downloads](https://www.python.org/downloads/)**. Click the big download button, open the file and click **Install**.
+2. Open the **WrestleFestPlus-PS4** folder. Click the empty part of the address bar at the top of the window, type `cmd` and press **Enter**. A black window opens.
+3. Copy this line, right-click in the black window to paste it, and press **Enter**:
+
+```
+python make_rom.py wwfwfest.zip . wwfwfestp.zip
+```
+
+The first time, Python may ask a question or finish installing itself. Answer **Y**, and run the line again if nothing else happens.
+
+Windows may show `wwfwfest.zip` as just `wwfwfest`. That's normal, don't rename it.
+
+</details>
+
+<details>
+<summary><b>Mac</b></summary>
+
+1. Install Python from **[python.org/downloads](https://www.python.org/downloads/)**. Click the big download button, open the file and click through the installer.
+2. Open **Terminal**: press **Command + Space**, type `terminal` and press **Return**.
+3. Type `cd` and a space, drag the **WrestleFestPlus-PS4** folder onto the Terminal window, and press **Return**.
+4. Copy this line, paste it with **Command + V**, and press **Return**:
+
+```
+python3 make_rom.py wwfwfest.zip . wwfwfestp.zip
+```
+
+If the Mac asks whether Terminal may open files in that folder, click **Allow**.
+
+If your Mac unzipped `wwfwfest.zip` by itself, right-click the `wwfwfest` folder and choose **Compress**. That gives you the zip back.
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+1. Python is almost always there already. If the command below says it isn't found, on Ubuntu, Mint or Debian run `sudo apt install python3`.
+2. Open the **WrestleFestPlus-PS4** folder, right-click an empty spot and choose **Open in Terminal**.
+3. Paste this line with **Ctrl + Shift + V** and press **Enter**:
+
+```
+python3 make_rom.py wwfwfest.zip . wwfwfestp.zip
+```
+
+</details>
+
+Wait a minute or two. When you see **`done: 40 files`**, a new file called **`wwfwfestp.zip`** is in the folder. That is the finished game. Don't unzip or rename it.
+
+### Step 3. Connect to the PS4
+
+1. **On the PS4,** go to **Settings → ★ GoldHEN ★** and turn on the **FTP server**.
+2. Find the PS4's address under **Settings → Network → View Connection Status**. Write down the **IP Address**, for example `192.168.1.50`.
+3. **On the computer,** install **[FileZilla Client](https://filezilla-project.org/)**. It's free, for Windows, Mac and Linux.
+4. Fill in the boxes at the top of FileZilla and click **Quickconnect**:
+
+| Host | Username | Password | Port |
+|---|---|---|---|
+| your PS4's IP address | leave empty | leave empty | `2121` |
+
+Your computer is now on the left and the PS4 on the right.
+
+### Step 4. Copy three files
+
+On the left, open the **WrestleFestPlus-PS4** folder. On the right, type the PS4 folder into the **Remote site** box and press Enter. Then drag the file across.
+
+| Drag this file | Into this PS4 folder |
+|---|---|
+| `wrestlefestplus_libretro_ps4.self` | `/data/self/retroarch/cores/` |
+| `wrestlefestplus_libretro.info` | `/data/retroarch/info/` |
+| `wwfwfestp.zip` | `/data/games/` |
+
+If `/data/games` doesn't exist, open `/data`, right-click on the right side, choose **Create directory** and name it `games`. Wait until all three files have finished.
+
+### Step 5. Play
+
+1. **Close RetroArch completely and open it again.** It only notices new cores when it starts.
+2. Choose **Load Content**, go to `/data/games` and pick **`wwfwfestp.zip`**.
+3. Choose **Load Archive** (not Browse Archive).
+4. If it asks for a core, pick **Arcade (MAME 2003-Plus - WrestleFest Plus)**.
+5. **Select** inserts a coin (usually a press on the touchpad). **Options** is start. Up to four players can play.
+
+**Updating later:** download the new version and replace only the `.self` file. You keep the same game file.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `python` is not recognized, or not found | Install Python (Step 2), then close the black window and open it again |
+| `can't open file ... make_rom.py` | The window is in the wrong folder. Open it from the folder that has `make_rom.py` in it |
+| `No such file or directory: 'wwfwfest.zip'` | Your ROM isn't in that folder, or has another name |
+| `install.ps1 not found` | The patch isn't in the folder, or is still zipped |
+| `missing from your ROM (World set needed)` | It's a different version of WrestleFest. You need the World set |
+| `damaged patch file` | Get the patch again |
+| FileZilla can't connect | Check the IP address, the port `2121`, and that the FTP server is on. Both devices must be on the same network |
+| FileZilla connects but shows no files | **Edit → Settings → FTP**, choose **Active**, and connect again |
+| `/data/self/retroarch/cores/` isn't there | RetroArch isn't installed, or was never opened |
+| RetroArch keeps asking for a core | The info file must be named exactly `wrestlefestplus_libretro.info`, **without** `_ps4`. Then restart RetroArch |
+
+Still stuck? [Open an issue](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/issues) and paste what you see.
+
+<details>
+<summary><b>Optional: compile the PS4 core yourself</b> (most people can skip this)</summary>
+
+You only need this if you want to change the code or build the `.self` file from source.
+
+**Mac, or any computer: let GitHub do it.** Nothing to install, about 3 minutes.
+1. Sign in to GitHub and click **Fork** at the top of this page.
+2. In your copy, open **Actions** and click the button to enable workflows.
+3. Choose **Publish a version → Run workflow**. Enter the version from the top of [CHANGELOG.md](CHANGELOG.md), choose **stable**, and click **Run workflow**.
+4. When it has a green check mark, the zip is under **Releases** in your copy.
+
+**Linux** (Ubuntu 24.04, 64-bit). About 5 to 10 minutes. Open a terminal and run:
+
+```
+sudo apt update
+sudo apt install -y git curl make gcc python3 clang lld llvm
+git clone https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4
+cd wrestlefest-plus-ps4
+bash scripts/build_core.sh
+```
+
+The finished files are in the `out` folder.
+
+**Windows.** Windows can run Ubuntu inside it:
+1. Right-click **Start**, open **PowerShell (Admin)** or **Terminal (Admin)**, and run `wsl --install -d Ubuntu-24.04`. Restart if it asks.
+2. Open **Ubuntu 24.04** from the Start menu and choose a user name and password.
+3. Run the Linux commands above.
+4. Run `explorer.exe out` to open the folder with the finished files.
+
+Then carry on with Step 3.
+
+</details>
+
+## All versions
 
 | Version | For | Get it |
 |---|---|---|
@@ -18,47 +180,26 @@ This runs **WWF WrestleFest Plus v3.0**, HeyBotcha's fan expansion of the 1991 T
 
 The stable link always gives the newest stable version. All versions are on the [releases page](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases). No game files are included in any of them.
 
+## What this is
+
+This runs **WWF WrestleFest Plus v3.0**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
+
+1. **A MAME core.** MAME 2003-Plus with a new driver for the extra hardware WrestleFest Plus needs, linked into a PS4 RetroArch core file.
+2. **A ROM script.** It turns your own WrestleFest ROM and the official patch into one `wwfwfestp.zip` that uses less than half the memory.
+
+> **No game files are in this repo.** You need your own `wwfwfest.zip` (the World set) and the WrestleFest Plus v3.0 patch from its author.
+
 ## Why a patched ROM isn't enough
 
 WrestleFest Plus is more than a ROM hack. Its author added hardware the arcade board never had, and shipped a modified MAME 0.289 (`wwf.exe`, Windows only) to run it. The patch's own readme says it does not run in regular MAME, so no existing PS4 core can load it. This project moves those hardware changes into MAME 2003-Plus, which is small enough to build for the PS4.
 
-## Install on the PS4
+**Good to know**
+- `wwfwfestp.zip` works only with this core. `wwf.exe` can't use it, because the graphics are stored differently.
+- Keep its name. MAME finds the game by that name.
 
-You need a PS4 with GoldHEN, RetroArch installed, and an FTP program. The core and info file are in the download. Make the ROM from your own files with `make_rom.py`, also in the download (see [below](#build-it-yourself)).
+## What the build uses
 
-| File | Copy to |
-|---|---|
-| `wrestlefestplus_libretro_ps4.self` | `/data/self/retroarch/cores/` |
-| `wrestlefestplus_libretro.info` | `/data/retroarch/info/` |
-| `wwfwfestp.zip` | any games folder |
-
-1. Copy the files over FTP.
-2. **Close RetroArch completely and open it again.** It reads the info files only at startup.
-3. Choose **Load Content**, pick `wwfwfestp.zip`, then **Load Archive** (not Browse Archive).
-4. If it asks for a core, pick **Arcade (MAME 2003-Plus - WrestleFest Plus)**.
-
-Select inserts a coin. Options is start. Up to four players can play locally.
-
-**Three things that will trip you up**
-- The core file name ends in `_ps4`. The info file name must **not**. If it does, RetroArch asks for a core over and over and never lists this one.
-- Keep the name `wwfwfestp.zip` and don't unzip it. MAME finds the game by that name.
-- This ROM works only with this core, and `wwf.exe` can't use it, because the graphics are stored differently.
-
-## Build it yourself
-
-**The ROM** (Python 3, any system, about a minute and a half):
-
-```
-python3 scripts/make_rom.py wwfwfest.zip WrestleFest_Plus_Patch_v3.0 wwfwfestp.zip
-```
-
-**The core** (64-bit Linux with git, curl, make, python3, gcc, clang, lld and llvm):
-
-```
-bash scripts/build_core.sh
-```
-
-It downloads fixed versions of the sources below, so everyone builds from the same code. The results land in `out/`.
+`scripts/build_core.sh` downloads fixed versions of these, so everyone builds from the same code.
 
 | Source | Version |
 |---|---|
