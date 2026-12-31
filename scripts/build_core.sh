@@ -23,7 +23,7 @@ echo "== patch MAME 2003-Plus"
 cd "$W/mame"; git checkout -q -- .
 git apply "$R/src/mame2003-plus.patch"
 cp "$R/src/wwfwfestp.c" "$R/src/wwfwfestp_roms.h" src/drivers/
-cp "$R/src/driver_ps4.c" "$R/src/wfnet.c" "$R/src/wfnet.h" src/
+cp "$R/src/driver_ps4.c" src/
 
 echo "== compile the core"
 B=$W/obj; rm -rf "$B"; mkdir -p "$B"
