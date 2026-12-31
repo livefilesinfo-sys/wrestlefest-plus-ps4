@@ -1,0 +1,76 @@
+# Builds the core from this repo's source and publishes it as a download.
+# Actions > "Publish a version" > Run workflow. Needs a "## <version> - date" section in that branch's CHANGELOG.md.
+name: Publish a version
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, as in CHANGELOG.md (0.1.1 or 0.2.0-beta.2)
+        required: true
+      channel:
+        description: stable = main branch, online-beta = online-beta branch
+        type: choice
+        options: [online-beta, stable]
+        required: true
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ inputs.version }}
+      CHANNEL: ${{ inputs.channel }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.channel == 'stable' && 'main' || 'online-beta' }}
+      - name: Check the version
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-beta\.[0-9]+)?$ ]] || { echo "bad version"; exit 1; }
+          [[ "$CHANNEL" == stable && "$VERSION" == *-* ]] && { echo "a stable version has no -beta"; exit 1; }
+          [[ "$CHANNEL" != stable && "$VERSION" != *-* ]] && { echo "a beta version needs -beta.N"; exit 1; }
+          awk -v v="## $VERSION" 'index($0,v" ")==1{p=1;next} /^## /{p=0} p' CHANGELOG.md > notes.md
+          grep -q . notes.md || { echo "no section for $VERSION in CHANGELOG.md"; exit 1; }
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang-18 lld-18 llvm-18
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - name: Build
+        run: |
+          clang --version | head -1
+          bash scripts/build_core.sh "$RUNNER_TEMP/work"
+          sha256sum "$RUNNER_TEMP/work/obj/core.o" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Package
+        run: |
+          D="$RUNNER_TEMP/WrestleFestPlus-PS4"; mkdir -p "$D/licenses"
+          cp out/wrestlefestplus_libretro_ps4.self out/wrestlefestplus_libretro.info scripts/make_rom.py "$D/"
+          cp "$RUNNER_TEMP/work/mame/LICENSE.md" "$D/licenses/MAME2003-Plus-LICENSE.md"
+          cp "$RUNNER_TEMP/work/ra/COPYING" "$D/licenses/RetroArch-GPLv3.txt"
+          cat > "$D/INSTALL.txt" <<EOF
+          WrestleFest Plus for PS4 RetroArch - $VERSION ($CHANNEL)
+
+          No game files are included. Make the ROM from your own files once (Python 3):
+            python3 make_rom.py wwfwfest.zip WrestleFest_Plus_Patch_v3.0 wwfwfestp.zip
+
+          Copy over FTP:
+            wrestlefestplus_libretro_ps4.self   to  /data/self/retroarch/cores/
+            wrestlefestplus_libretro.info       to  /data/retroarch/info/
+            wwfwfestp.zip                       to  any games folder
+
+          Close RetroArch completely and open it again, then Load Content.
+          Updating: only replace the .self file. The stable and online-beta cores have the
+          same file name, so installing one replaces the other. The ROM works with both.
+
+          Source code: https://github.com/$GITHUB_REPOSITORY/tree/v$VERSION
+          Free, not for sale. MAME's license does not allow commercial use.
+          EOF
+          (cd "$RUNNER_TEMP" && zip -9rq "$GITHUB_WORKSPACE/WrestleFestPlus-PS4-$CHANNEL.zip" WrestleFestPlus-PS4)
+          unzip -l "WrestleFestPlus-PS4-$CHANNEL.zip"
+      - name: Publish
+        run: |
+          if [ "$CHANNEL" = stable ]; then T="$VERSION - Stable (no online play)"; F=--latest; else T="$VERSION - Online play BETA"; F=--prerelease; fi
+          printf '\n---\nDownload **WrestleFestPlus-PS4-%s.zip** below and read INSTALL.txt. No game files are included: you need your own ROM and the WrestleFest Plus v3.0 patch.\n' "$CHANNEL" >> notes.md
+          gh release create "v$VERSION" "WrestleFestPlus-PS4-$CHANNEL.zip" --target "$(git rev-parse HEAD)" --title "$T" --notes-file notes.md $F
