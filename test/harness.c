@@ -22,7 +22,7 @@ case RETRO_ENVIRONMENT_SET_GEOMETRY:{struct retro_game_geometry*g=d;printf("[%d]
 case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:{printf("[%d] av info fps %.4f\n",frame,((struct retro_system_av_info*)d)->timing.fps);return 1;}
 case RETRO_ENVIRONMENT_SHUTDOWN:printf("SHUTDOWN\n");exit(3);
 case RETRO_ENVIRONMENT_SET_MESSAGE:printf("MSG %s\n",((struct retro_message*)d)->msg);return 1;}return 0;}
-static void vid(const void*d,unsigned w,unsigned h,size_t p){W=w;H=h;if(!shot||!d)return;char n[300];sprintf(n,"%s/f%06d.ppm",out,frame);FILE*f=fopen(n,"wb");fprintf(f,"P6\n%u %u\n255\n",w,h);
+static int dup,dups,onl=-1;static void vid(const void*d,unsigned w,unsigned h,size_t p){if(!d){dup=1;dups++;}W=w;H=h;if(!shot||!d)return;char n[300];sprintf(n,"%s/f%06d.ppm",out,frame);FILE*f=fopen(n,"wb");fprintf(f,"P6\n%u %u\n255\n",w,h);
 for(unsigned y=0;y<h;y++)for(unsigned x=0;x<w;x++){unsigned char c[3];if(fmt==1){uint32_t v=((uint32_t*)((char*)d+y*p))[x];c[0]=v>>16;c[1]=v>>8;c[2]=v;}else{uint16_t v=((uint16_t*)((char*)d+y*p))[x];c[0]=(v>>11)<<3;c[1]=(v>>5&63)<<2;c[2]=(v&31)<<3;}fwrite(c,1,3,f);}fclose(f);}
 static size_t ab(const int16_t*d,size_t n){if(wav)fwrite(d,4,n,wav);for(size_t i=0;i<2*n;i++){int v=abs(d[i]);asum+=v;if(v>peak)peak=v;}an+=2*n;return n;}
 static void as(int16_t l,int16_t r){int16_t b[2]={l,r};ab(b,1);}
@@ -36,9 +36,12 @@ struct retro_game_info g={v[2]};struct timespec a,b;clock_gettime(CLOCK_MONOTONI
 struct retro_system_av_info i;p_retro_get_system_av_info(&i);printf("%ux%u max %ux%u fps %.4f sr %.0f\n",i.geometry.base_width,i.geometry.base_height,i.geometry.max_width,i.geometry.max_height,i.timing.fps,i.timing.sample_rate);
 if(getenv("WAV"))wav=fopen(getenv("WAV"),"wb");int every=getenv("EVERY")?atoi(getenv("EVERY")):300;
 void*st=0;size_t sz=0;double worst=0;clock_gettime(CLOCK_MONOTONIC,&a);struct timespec q,r;
-for(frame=0;frame<N;frame++){// script: "frame-frame:pad:id;..." S@f save L@f load P@f picture
+int pace=getenv("PACE")?atoi(getenv("PACE")):0;const char*os=getenv("ONL");int rs=getenv("RND")?atoi(getenv("RND")):0,rf=getenv("RNDF")?atoi(getenv("RNDF")):0,on=getenv("ONLN")?atoi(getenv("ONLN")):1<<30;uint16_t rb=0;int rlast=-1;const char*sc0=script;struct timespec nx;clock_gettime(CLOCK_MONOTONIC,&nx);
+for(frame=0;frame<N&&onl<on;frame++){if(pace){nx.tv_nsec+=pace*1000L;if(nx.tv_nsec>=1000000000){nx.tv_nsec-=1000000000;nx.tv_sec++;}struct timespec w;clock_gettime(CLOCK_MONOTONIC,&w);double late=w.tv_sec-nx.tv_sec+(w.tv_nsec-nx.tv_nsec)/1e9;if(late>0.1)nx=w;else clock_nanosleep(CLOCK_MONOTONIC,TIMER_ABSTIME,&nx,0);}
+int rfr=frame;script=sc0;if(onl>=0&&os){script=os;frame=onl;}// script: "frame-frame:pad:id;..." S@f save L@f load P@f picture
  memset(btn,0,sizeof btn);shot=frame%every==0;for(const char*s=script;*s;){int x,y,p,id;if(sscanf(s,"%d-%d:%d:%d",&x,&y,&p,&id)==4){if(frame>=x&&frame<=y)btn[p]|=1<<id;}else if(sscanf(s,"S%d",&x)==1){if(x==frame){sz=p_retro_serialize_size();st=realloc(st,sz);printf("[%d] save %zu %d\n",frame,sz,p_retro_serialize(st,sz));}}else if(sscanf(s,"L%d",&x)==1){if(x==frame)printf("[%d] load %d\n",frame,p_retro_unserialize(st,sz));}else if(sscanf(s,"P%d",&x)==1){if(x==frame)shot=1;}
   s=strchr(s,';');if(!s)break;s++;}
- clock_gettime(CLOCK_MONOTONIC,&q);p_retro_run();clock_gettime(CLOCK_MONOTONIC,&r);double t=r.tv_sec-q.tv_sec+(r.tv_nsec-q.tv_nsec)/1e9;if(frame>60&&t>worst)worst=t;
- if(frame%every==0){printf("[%d] %dx%d audio avg %ld peak %d worst %.2fms\n",frame,W,H,an?asum/an:0,peak,worst*1e3);asum=an=peak=0;worst=0;}}
+if(onl>=0&&rs&&onl>=rf){if(onl/7!=rlast){rlast=onl/7;srand(rs*7919+rlast);rb=0;int d=rand()%12;if(d<8)rb|=1<<(4+d%4);if(rand()%3==0)rb|=1;if(rand()%3==0)rb|=1<<8;if(rand()%40==0)rb|=1<<3;}btn[0]|=rb;}
+ dup=0;clock_gettime(CLOCK_MONOTONIC,&q);p_retro_run();if(onl<0?dup:!dup)onl++;clock_gettime(CLOCK_MONOTONIC,&r);double t=r.tv_sec-q.tv_sec+(r.tv_nsec-q.tv_nsec)/1e9;if(frame>60&&t>worst)worst=t;
+ if(frame%every==0){printf("[%d] %dx%d audio avg %ld peak %d worst %.2fms\n",frame,W,H,an?asum/an:0,peak,worst*1e3);asum=an=peak=0;worst=0;}frame=rfr;}printf("online frames %d repeated %d\n",onl,dups);
 clock_gettime(CLOCK_MONOTONIC,&b);double T=b.tv_sec-a.tv_sec+(b.tv_nsec-a.tv_nsec)/1e9;printf("%d frames %.2fs = %.1f fps\n",N,T,N/T);p_retro_unload_game();p_retro_deinit();return 0;}
