@@ -1,0 +1,53 @@
+diff --git a/Makefile.common b/Makefile.common
+index 0b6473c..acf5dda 100644
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -793,7 +793,7 @@ SOURCES_C += \
+ 	$(CORE_DIR)/vidhrdw/vball_vidhrdw.c $(CORE_DIR)/drivers/vball.c \
+ 	$(CORE_DIR)/vidhrdw/blockout_vidhrdw.c $(CORE_DIR)/drivers/blockout.c \
+ 	$(CORE_DIR)/vidhrdw/ddragon3_vidhrdw.c $(CORE_DIR)/drivers/ddragon3.c \
+-	$(CORE_DIR)/vidhrdw/wwfwfest_vidhrdw.c $(CORE_DIR)/drivers/wwfwfest.c \
++	$(CORE_DIR)/vidhrdw/wwfwfest_vidhrdw.c $(CORE_DIR)/drivers/wwfwfest.c $(CORE_DIR)/drivers/wwfwfestp.c \
+ 	$(CORE_DIR)/vidhrdw/shadfrce_vidhrdw.c $(CORE_DIR)/drivers/shadfrce.c \
+ 	$(CORE_DIR)/machine/berzerk_machine.c $(CORE_DIR)/vidhrdw/berzerk_vidhrdw.c $(CORE_DIR)/sndhrdw/berzerk_sndhrdw.c $(CORE_DIR)/drivers/berzerk.c \
+ 	$(CORE_DIR)/drivers/mazerbla.c \
+diff --git a/src/driver.c b/src/driver.c
+index 4fe0cbb..00d3c47 100644
+--- a/src/driver.c
++++ b/src/driver.c
+@@ -5202,6 +5202,7 @@ BOMULEUL CHAJARA SEGA ST-V  1997/04/11
+ 	DRIVER( ddragon3 )	/* TA-0030 (c) 1990 */
+ 	DRIVER( ddragon3j )	/* TA-0030 (c) 1990 */
+ 	DRIVER( ddrago3b )	/* bootleg */
++	DRIVER( wwfwfestp )
+ 	DRIVER( wwfwfest )	/* TA-0031 (c) 1991 (US) */
+ 	DRIVER( wwfwfsta )	/* TA-0031 (c) 1991 + Tecmo license (US) */
+ 	DRIVER( wwfwfstj )	/* TA-0031 (c) 1991 (Japan) */
+diff --git a/src/mame2003/mame2003.c b/src/mame2003/mame2003.c
+index a1b5dc3..3d7a3e6 100644
+--- a/src/mame2003/mame2003.c
++++ b/src/mame2003/mame2003.c
+@@ -174,7 +174,7 @@ void retro_get_system_info(struct retro_system_info *info)
+ {
+   /* this must match the 'corename' field in mame2003_plus_libretro.info
+    * in order for netplay to work. */
+-  info->library_name = "MAME 2003-Plus";
++  info->library_name = "MAME 2003-Plus (WrestleFest Plus)";
+ #ifndef GIT_VERSION
+ #define GIT_VERSION ""
+ #endif
+diff --git a/src/vidhrdw/generic.c b/src/vidhrdw/generic.c
+index 0f7853f..6bebe32 100644
+--- a/src/vidhrdw/generic.c
++++ b/src/vidhrdw/generic.c
+@@ -307,7 +307,9 @@ static void updateflip(void)
+ 		max_y = temp;
+ 	}
+ 
+-	set_visible_area(min_x,max_x,min_y,max_y);
++	/* a driver with screen_*() timing places its own visible area */
++	if (Machine->drv->screen_timing_mode != SCREEN_TIMING_HVEC)
++		set_visible_area(min_x,max_x,min_y,max_y);
+ }
+ 
+ 

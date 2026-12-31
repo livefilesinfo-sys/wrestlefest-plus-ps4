@@ -1,0 +1,21 @@
+/* no run-time code generation on PS4: these chips are not part of the core */
+void *sljit_create_compiler(void) { return 0; }
+void *sljit_emit_cmp(void) { return 0; }
+void *sljit_emit_enter(void) { return 0; }
+void *sljit_emit_fop1(void) { return 0; }
+void *sljit_emit_fop2(void) { return 0; }
+void *sljit_emit_icall(void) { return 0; }
+void *sljit_emit_ijump(void) { return 0; }
+void *sljit_emit_jump(void) { return 0; }
+void *sljit_emit_label(void) { return 0; }
+void *sljit_emit_op0(void) { return 0; }
+void *sljit_emit_op1(void) { return 0; }
+void *sljit_emit_op2(void) { return 0; }
+void *sljit_emit_op2u(void) { return 0; }
+void *sljit_emit_op_flags(void) { return 0; }
+void *sljit_emit_return(void) { return 0; }
+void *sljit_emit_return_void(void) { return 0; }
+void *sljit_free_code(void) { return 0; }
+void *sljit_free_compiler(void) { return 0; }
+void *sljit_generate_code(void) { return 0; }
+void *sljit_set_label(void) { return 0; }
