@@ -4,6 +4,8 @@
 
 **[Download the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.2/WrestleFestPlus-PS4-online-beta.zip)** · [All versions](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases) · [Changelog](CHANGELOG.md)
 
+> **Note, December 31, 2026: wait before downloading the newest patch.** The author put out newer files this evening (the title screen says 3.1.5B). Windows Security flagged that patch download as a trojan on our PC. This may be a false alarm, but we don't know yet. Until that is cleared up, please don't download it, and don't turn off or override your antivirus to install it. This version was made and tested with the earlier v3.1.5 files, not with 3.1.5B. If you already have a working `wwfwfestp.zip`, keep using it.
+
 For the WrestleFest Plus v3.1.5 patch as refreshed on December 31, 2026. Already have stable 0.1.1? Only the `.self` file changes. Your unlocks stay. Both cores have the same file name, so one replaces the other. The ROM works with both.
 
 This runs **WWF WrestleFest Plus v3.1.5**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
