@@ -19,6 +19,14 @@ This runs **WWF WrestleFest Plus v3.1.5**, HeyBotcha's fan expansion of the 1991
 
 WrestleFest Plus is more than a ROM hack. Its author added hardware the arcade board never had, and shipped a modified MAME 0.289 (`wwf.exe`, Windows only) to run it. The patch's own readme says it does not run in regular MAME, so no existing PS4 core can load it. This project moves those hardware changes into MAME 2003-Plus, which is small enough to build for the PS4.
 
+## On Windows: double-click and done
+
+1. **[Download the Windows builder for the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.2/ONLINE-BETA-WrestleFestPlus-PS4-Windows-Builder.zip)**. Right-click the zip and choose **Extract All**.
+2. Double-click **`BUILD_FOR_PS4`** in the new folder and choose your own `wwfwfest.zip`. It finds the v3.1.5 patch in your Downloads folder, or asks for it.
+3. After about a minute the folder **`READY_FOR_PS4`** opens, with the finished package and the steps to copy it to your PS4.
+
+Nothing to install. It takes only the v3.1.5 patch from before the evening of December 31, 2026, not 3.1.5B.
+
 ## Install on the PS4
 
 You need a PS4 with GoldHEN, RetroArch installed, and an FTP program.
