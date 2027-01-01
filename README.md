@@ -6,15 +6,13 @@ WWF WrestleFest Plus v3.1.5, HeyBotcha's fan expansion of the 1991 arcade game, 
 
 ## Install guide
 
-> **Note, December 31, 2026: wait before downloading the newest patch.** The author put out newer files this evening (the title screen says 3.1.5B). Windows Security flagged that patch download as a trojan on our PC. This may be a false alarm, but we don't know yet. Until that is cleared up, please don't download it, and don't turn off or override your antivirus to install it. This version was made and tested with the earlier v3.1.5 files, not with 3.1.5B. If you already have a working `wwfwfestp.zip`, keep using it.
-
 No experience needed. Allow about 20 minutes. **You don't have to compile anything:** the download has the finished PS4 file. Your computer only has to make the game file, and one command does that.
 
 ### What you need
 
 - A jailbroken PS4 running **GoldHEN**, with **RetroArch** installed and opened at least once
 - A Windows, Mac or Linux computer on the same home network as the PS4
-- Your own **`wwfwfest.zip`** (WWF WrestleFest, World version) and the **WrestleFest Plus patch, v3.1.5**, from [the author's page](https://heybotgaming.itch.io/wrestlefest-plus). It was refreshed on December 31, 2026 under the same number, so download it again if yours is older. Take the download called **WrestleFest Plus Patch (MAME build, Windows)**, also on a Mac or Linux. They are not in this repo and can't be provided here.
+- Your own **`wwfwfest.zip`** (WWF WrestleFest, World version) and the **WrestleFest Plus patch, v3.1.5**, from [the author's page](https://heybotgaming.itch.io/wrestlefest-plus). Use the v3.1.5 files from before the evening of December 31, 2026. Later files show 3.1.5B on the title screen, and this version isn't made for them. The file is called **WrestleFest Plus Patch (MAME build, Windows)**, also on a Mac or Linux. They are not in this repo and can't be provided here.
 
 ### On Windows: double-click and done
 
