@@ -4,6 +4,9 @@ Newest first. Versions without `-beta` are stable. Online play is in its own bra
 
 ## Unreleased
 
+**Added on December 31, 2026**
+- **A Windows builder.** Double-click one file, choose your ROM, and the finished package is in a folder with the steps to copy it to the PS4. No Python needed. It is an extra download for 0.1.1 and 0.2.0-beta.2; the cores and the other downloads are the same. It works with the v3.1.5 patch from before the evening of December 31, not with 3.1.5B. Tested on Windows 11: the game file is identical to the one from the ROM script.
+
 **Still to check**
 - [ ] Survivor Series, IC Title Run, The Circuit and History Mode
 - [ ] A full run of Main Event Heroes, with 2 to 4 players

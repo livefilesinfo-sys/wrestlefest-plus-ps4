@@ -16,7 +16,24 @@ No experience needed. Allow about 20 minutes. **You don't have to compile anythi
 - A Windows, Mac or Linux computer on the same home network as the PS4
 - Your own **`wwfwfest.zip`** (WWF WrestleFest, World version) and the **WrestleFest Plus patch, v3.1.5**, from [the author's page](https://heybotgaming.itch.io/wrestlefest-plus). It was refreshed on December 31, 2026 under the same number, so download it again if yours is older. Take the download called **WrestleFest Plus Patch (MAME build, Windows)**, also on a Mac or Linux. They are not in this repo and can't be provided here.
 
+### On Windows: double-click and done
+
+Nothing to install and nothing to type. Windows 10 or 11.
+
+1. **[Download the Windows builder](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/STABLE-WrestleFestPlus-PS4-Windows-Builder.zip)**. Right-click the zip and choose **Extract All**.
+2. Open the new folder and double-click **`BUILD_FOR_PS4`**. Windows may ask whether you want to run it, because it came from the internet.
+3. Choose your `wwfwfest.zip` in the window that opens. Don't unzip it. The builder finds the patch by itself if its zip is in your **Downloads** folder or next to the builder. If not, it asks for it.
+4. Wait about a minute. The folder **`READY_FOR_PS4`** opens, with the finished package and **`HOW_TO_COPY_TO_PS4`**.
+
+Then do [Step 3](#step-3-connect-to-the-ps4) below. For Step 4, type `/` into the **Remote site** box, press Enter, and drag the one **`data`** folder from `READY_FOR_PS4` to the right side. It's laid out like the PS4, so every file lands in the right place.
+
+The builder takes only the v3.1.5 patch from before the evening of December 31, 2026, not 3.1.5B. It downloads nothing and never runs anything from the patch. You can read what it does in [`windows/`](windows).
+
+**On a Mac or Linux,** do all the steps below.
+
 ### Step 1. Put everything in one folder
+
+Mac and Linux. On Windows the builder above does Steps 1 and 2.
 
 1. **[Download the stable version](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/WrestleFestPlus-PS4-stable.zip)** and unzip it.
 2. Open the **WrestleFestPlus-PS4** folder. The right one has a file called `make_rom.py` in it.
@@ -37,23 +54,6 @@ WrestleFestPlus-PS4
 ### Step 2. Make the game file
 
 Click your system:
-
-<details>
-<summary><b>Windows</b></summary>
-
-1. Install Python from **[python.org/downloads](https://www.python.org/downloads/)**. Click the big download button, open the file and click **Install**.
-2. Open the **WrestleFestPlus-PS4** folder. Click the empty part of the address bar at the top of the window, type `cmd` and press **Enter**. A black window opens.
-3. Copy this line, right-click in the black window to paste it, and press **Enter**:
-
-```
-python make_rom.py wwfwfest.zip . wwfwfestp.zip
-```
-
-The first time, Python may ask a question or finish installing itself. Answer **Y**, and run the line again if nothing else happens.
-
-Windows may show `wwfwfest.zip` as just `wwfwfest`. That's normal, don't rename it.
-
-</details>
 
 <details>
 <summary><b>Mac</b></summary>
@@ -103,6 +103,8 @@ Your computer is now on the left and the PS4 on the right.
 
 ### Step 4. Copy three files
 
+Used the Windows builder? Drag its one `data` folder to `/` instead, as described [above](#on-windows-double-click-and-done).
+
 On the left, open the **WrestleFestPlus-PS4** folder. On the right, type the PS4 folder into the **Remote site** box and press Enter. Then drag the file across.
 
 | Drag this file | Into this PS4 folder |
@@ -123,7 +125,7 @@ If `/data/games` doesn't exist, open `/data`, right-click on the right side, cho
 
 **Updating later**
 - **New version here:** replace the `.self` file.
-- **New WrestleFest Plus patch:** repeat Steps 1 and 2 with the new patch, then replace `wwfwfestp.zip` on the PS4.
+- **New WrestleFest Plus patch:** make a new game file with the new patch (Steps 1 and 2, or a new Windows builder), then replace `wwfwfestp.zip` on the PS4.
 
 You keep your unlocks either way, see [below](#do-i-lose-my-unlocks-when-i-update).
 
@@ -131,7 +133,9 @@ You keep your unlocks either way, see [below](#do-i-lose-my-unlocks-when-i-updat
 
 | What you see | What to do |
 |---|---|
-| `python` is not recognized, or not found | Install Python (Step 2), then close the black window and open it again |
+| Windows builder: "another version of the patch" | It works only with the v3.1.5 files from before the evening of December 31, 2026 |
+| Windows builder: nothing happens, or "unzip the download first" | Right-click the zip, choose **Extract All**, and start `BUILD_FOR_PS4` from the new folder |
+| `python3` is not found | Install Python (Step 2), then close the window and open it again |
 | `can't open file ... make_rom.py` | The window is in the wrong folder. Open it from the folder that has `make_rom.py` in it |
 | `wwfwfest.zip not found` | Your ROM isn't in that folder, or has another name |
 | `install.ps1 not found` | The patch isn't in the folder, or is still zipped |
