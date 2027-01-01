@@ -1,6 +1,6 @@
 # Testing
 
-What was tested, how, and what was not. Last updated 2026-12-31, 0.1.0 and 0.1.1.
+What was tested, how, and what was not. Last updated 2027-01-01, 0.1.0, 0.1.1 and the Windows builder.
 
 ## Update to WrestleFest Plus v3.1.5 (0.1.1 and 0.2.0-beta.2)
 
@@ -19,6 +19,15 @@ What was tested, how, and what was not. Last updated 2026-12-31, 0.1.0 and 0.1.1
 **On a real PS4:** 0.1.1 was tried on one before release.
 
 **Not tested:** Survivor Series and IC Title Run.
+
+## Windows builder
+
+| Check | Result |
+|---|---|
+| Stable and online builders, started by double-click on Windows 11 | package finished in under a minute |
+| Game file compared with the one from `make_rom.py` | all 40 files identical |
+| Wrong ROM, incomplete ROM, damaged patch, another patch version | stops with a clear message, and keeps an earlier finished package |
+| Package copied to a real PS4 by dragging the `data` folder in an FTP program | works, the game runs |
 
 ## 1. ROM
 
