@@ -1,0 +1,52 @@
+COPY WRESTLEFEST PLUS TO YOUR PS4                                  @VER@
+
+This folder has one folder in it, "data". It is laid out like the PS4, so you
+only drag that one folder across.
+
+YOU NEED
+  - A jailbroken PS4 running GoldHEN, with RetroArch installed and opened once
+  - The PS4 and this computer on the same home network
+  - FileZilla Client, free: https://filezilla-project.org
+
+1. ON THE PS4
+   Settings > GoldHEN: turn on the FTP server.
+   Settings > Network > View Connection Status: write down the IP Address,
+   for example 192.168.1.50
+   If RetroArch is running, close it completely.
+
+2. CONNECT
+   Open FileZilla and fill in the boxes at the top:
+       Host:      your PS4's IP Address
+       Username:  leave empty
+       Password:  leave empty
+       Port:      2121
+   Click Quickconnect. Your computer is on the left, the PS4 on the right.
+
+3. COPY
+   Right side: type  /  in the "Remote site" box and press Enter.
+   Left side:  open this READY_FOR_PS4 folder, so that you see "data".
+   Drag "data" from the left to the empty space in the list on the right.
+   It adds to the PS4's own "data" folder. Nothing else there is removed.
+   If FileZilla says a file already exists, choose Overwrite.
+   Wait until the list at the bottom is empty and "Failed transfers" shows none.
+
+   These three files are copied:
+       wrestlefestplus_libretro_ps4.self   to  /data/self/retroarch/cores/
+       wrestlefestplus_libretro.info       to  /data/retroarch/info/
+       wwfwfestp.zip                       to  /data/games/
+   Don't rename them, and don't unzip wwfwfestp.zip.
+
+4. PLAY
+   Open RetroArch. Load Content > /data/games > wwfwfestp.zip > Load Archive.
+   If it asks for a core: Arcade (MAME 2003-Plus - WrestleFest Plus).
+   Coin is Select (usually a press on the touchpad). Start is Options.
+
+IF SOMETHING GOES WRONG
+  FileZilla can't connect    Check the IP address, port 2121, and that the FTP
+                             server is on.
+  It connects, no files      Edit > Settings > FTP: choose Active, connect again.
+  RetroArch keeps asking     Close RetroArch completely and open it again.
+  for a core
+
+Updating keeps your unlocks. They are in another file on the PS4.
+More help: https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4
