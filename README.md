@@ -1,6 +1,6 @@
 # WrestleFest Plus for PS4 RetroArch
 
-**Stable version 0.1.1**, for WrestleFest Plus v3.1.5 · [Changelog](CHANGELOG.md)
+**Stable version 0.1.2**, for WrestleFest Plus v3.1.5 · [Changelog](CHANGELOG.md)
 
 WWF WrestleFest Plus v3.1.5, HeyBotcha's fan expansion of the 1991 arcade game, running on a jailbroken PS4 with RetroArch.
 
@@ -195,12 +195,16 @@ Replacing the core or the game file doesn't touch it. The same file works with p
 
 This holds as long as the patch's author keeps the same save format. That was checked for v3.0 and v3.1.5.
 
+## Stream it to YouTube
+
+Since 0.1.2 the game can be streamed from the PS4 with its sound and a microphone plugged into the controller, without a capture card. Install [OrbisCast for the SHARE button](https://github.com/livefilesinfo-sys/orbiscast/releases) v01.17 or newer, open it once, then start the game. RetroArch's own menus have no sound on the stream.
+
 ## All versions
 
 | Version | For | Get it |
 |---|---|---|
-| **0.1.1 Stable** | Everybody. Local play for up to 4 players | [**Download**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/WrestleFestPlus-PS4-stable.zip) |
-| **0.2.0-beta.2 Online beta** | Testers. Adds online play, not tried on real consoles yet | [Download](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.2/WrestleFestPlus-PS4-online-beta.zip) · [source and guide](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/tree/online-beta) |
+| **0.1.2 Stable** | Everybody. Local play for up to 4 players | [**Download**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/latest/download/WrestleFestPlus-PS4-stable.zip) |
+| **0.2.0-beta.3 Online beta** | Testers. Adds online play, not tried on real consoles yet | [Download](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.3/WrestleFestPlus-PS4-online-beta.zip) · [source and guide](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/tree/online-beta) |
 
 The stable link always gives the newest stable version. All versions are on the [releases page](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases). No game files are included in any of them.
 
@@ -277,7 +281,7 @@ Summary only. The full record, including what was *not* tested, is in [TESTING.m
 
 - **On a PC (Linux test build):** 96,000 frames of random four-player input across six runs, with memory-error checking on. No crashes and no memory errors.
 - **On the PS4 file:** every internal pointer and system import checked.
-- **On a real PS4:** 0.1.0 and 0.1.1 were both played on one before release. Testing goes on, see the [changelog](CHANGELOG.md).
+- **On a real PS4:** 0.1.0, 0.1.1 and the streaming in 0.1.2 were played on one before release. Testing goes on, see the [changelog](CHANGELOG.md).
 
 ## Known limits
 
