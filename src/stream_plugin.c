@@ -1,6 +1,6 @@
 // Lets OrbisCast stream this core with its sound and the controller microphone, and open its menu over the game.
-// GoldHEN loads plugins when a game loads its own libc.prx. RetroArch and its cores don't have one, so GoldHEN never gets to
-// them, and the plugin is loaded here instead: once, just before RetroArch opens its sound. Without OrbisCast nothing happens.
+// The plugin is loaded here once, just before RetroArch opens its sound. On firmware 13.50 GoldHEN was seen loading it into
+// RetroArch already; then this changes nothing. Without OrbisCast nothing happens.
 // The linker sends sceAudioOutInit here (--wrap, see build_core.sh).
 #include <stddef.h>
 #include <stdint.h>
