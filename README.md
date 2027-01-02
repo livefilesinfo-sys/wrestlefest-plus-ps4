@@ -197,7 +197,7 @@ This holds as long as the patch's author keeps the same save format. That was ch
 
 ## Stream it to YouTube
 
-Since 0.1.2 the game can be streamed from the PS4 with its sound and a microphone plugged into the controller, without a capture card. Install [OrbisCast for the SHARE button](https://github.com/livefilesinfo-sys/orbiscast/releases) v01.17 or newer, open it once, then start the game. RetroArch's own menus have no sound on the stream.
+Since 0.1.2 the game can be streamed from the PS4 with its sound and a microphone plugged into the controller, without a capture card. Install [OrbisCast for the SHARE button](https://github.com/livefilesinfo-sys/orbiscast/releases) v01.20 or newer, open it once, then start the game. RetroArch's own menus have no sound on the stream.
 
 ## All versions
 
@@ -281,7 +281,7 @@ Summary only. The full record, including what was *not* tested, is in [TESTING.m
 
 - **On a PC (Linux test build):** 96,000 frames of random four-player input across six runs, with memory-error checking on. No crashes and no memory errors.
 - **On the PS4 file:** every internal pointer and system import checked.
-- **On a real PS4:** 0.1.0, 0.1.1 and the streaming in 0.1.2 were played on one before release. Testing goes on, see the [changelog](CHANGELOG.md).
+- **On a real PS4:** 0.1.0 and 0.1.1 were played on one before release. As of January 2, 2027 the game has about 8 hours of play on a PS4, across versions. Streaming was played with a test build close to 0.1.2, not with the download itself. Testing goes on, see the [changelog](CHANGELOG.md).
 
 ## Known limits
 
