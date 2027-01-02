@@ -17,12 +17,12 @@ Newest first. This is the online beta. The stable version has [its own changelog
 ## 0.2.0-beta.3 - 2027-01-01
 
 **New: stream with sound**
-- With [OrbisCast](https://github.com/livefilesinfo-sys/orbiscast) v01.17 or newer installed, its YouTube stream gets the game's sound and a microphone plugged into the controller. GoldHEN can't load plugins into RetroArch by itself, so this core loads OrbisCast's plugin. Use the OrbisCast linked here: other versions don't find the sound inside RetroArch.
+- With [OrbisCast](https://github.com/livefilesinfo-sys/orbiscast) v01.17 or newer installed, its YouTube stream gets the game's sound and a microphone plugged into the controller. v01.20 is the best choice: it fixes streams that stop or lose video. The core loads OrbisCast's plugin itself. Use the OrbisCast linked here: other versions don't find the sound inside RetroArch.
 - Without OrbisCast nothing changes. To turn it off, create `/data/GoldHEN/orbiscast_wrestlefest.off` on the PS4.
 
 **Updating:** replace the `.self` file. Your game file and unlocks stay.
 
-The stable version with the same addition was tested on a real PS4 with OrbisCast v01.17. **This version has not been tried on a PS4 yet.** It can play online with 0.2.0-beta.2.
+A test build of the stable version with a similar addition was streamed from a real PS4 for 2.5 hours. **This version has not been tried on a PS4 yet.** It can play online with 0.2.0-beta.2.
 
 ## 0.2.0-beta.2 - 2026-12-31
 
