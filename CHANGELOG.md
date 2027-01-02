@@ -14,6 +14,16 @@ Newest first. This is the online beta. The stable version has [its own changelog
 - [ ] Save and load a state on the PS4
 - [ ] Steady speed in the busiest scenes
 
+## 0.2.0-beta.3 - 2027-01-01
+
+**New: stream with sound**
+- With [OrbisCast](https://github.com/livefilesinfo-sys/orbiscast) v01.17 or newer installed, its YouTube stream gets the game's sound and a microphone plugged into the controller. GoldHEN can't load plugins into RetroArch by itself, so this core loads OrbisCast's plugin. Use the OrbisCast linked here: other versions don't find the sound inside RetroArch.
+- Without OrbisCast nothing changes. To turn it off, create `/data/GoldHEN/orbiscast_wrestlefest.off` on the PS4.
+
+**Updating:** replace the `.self` file. Your game file and unlocks stay.
+
+The stable version with the same addition was tested on a real PS4 with OrbisCast v01.17. **This version has not been tried on a PS4 yet.** It can play online with 0.2.0-beta.2.
+
 ## 0.2.0-beta.2 - 2026-12-31
 
 **New: WrestleFest Plus v3.1.5**

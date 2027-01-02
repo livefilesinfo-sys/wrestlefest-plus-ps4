@@ -51,6 +51,7 @@ M=$W/mo; mkdir -p "$M" "$W/shim"
 for f in "$O5"/include/orbis/*.h; do ln -sf "$f" "$W/shim/$(basename "$f" | tr A-Z a-z)"; done
 (cd "$M"; llvm-ar x "$O4/lib/libc.a" inet_aton.lo; llvm-objcopy --weaken-symbol=inet_aton inet_aton.lo inet_aton_w.o
  printf 'void _init(void){}\nvoid _fini(void){}\n' > i.c; clang --target=x86_64-pc-freebsd12-elf -fPIC -c i.c -o initfini.o)
+clang --target=x86_64-pc-freebsd12-elf -fPIC -O2 -isysroot "$O5" -isystem "$O5/include" -c "$R/src/stream_plugin.c" -o "$M/stream_plugin.o"
 cd "$W/ra"; git checkout -q -- .
 python3 - "$O4" "$O5" "$W" <<'PY'
 import sys
@@ -66,6 +67,8 @@ edit('Makefile.ps4', [
     ('PS4_LIBS += -lc -lc++ -lc++abi -lkernel -lSceLibcInternal -lSceSysmodule', 'PS4_LIBS += -lkernel -lSceLibcInternal -lScePosix -lSceSysmodule'),
     ('$(LIBS) $(CRT1)', '$(LIBS) -lc++ %s/mo/inet_aton_w.o %s/mo/initfini.o -lc $(CRT1)' % (w, w)),
     ('-L$(OO_PS4_TOOLCHAIN)/lib', '-L%s/lib' % o4),
+    # OrbisCast's plugin is loaded before the sound opens, see src/stream_plugin.c
+    ('LDFLAGS  := -m elf_x86_64 -pie', 'LDFLAGS  := -m elf_x86_64 -pie --wrap=sceAudioOutInit %s/mo/stream_plugin.o' % w),
     ('$(CRT1): $(OO_PS4_TOOLCHAIN)/lib/crt1.o', '$(CRT1): %s/lib/crt1.o' % o4),
     ('-idirafter gfx/include/ANGLE', '-idirafter gfx/include/ANGLE -idirafter %s/shim' % w)])
 edit('libretro-common/include/retro_miscellaneous.h', [

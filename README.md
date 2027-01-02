@@ -1,10 +1,10 @@
 # WrestleFest Plus for PS4 RetroArch: online beta
 
-> **This is the online test version, 0.2.0-beta.2.** Online play has not been tried on real consoles yet. For normal play use the [**stable version**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4).
+> **This is the online test version, 0.2.0-beta.3.** Online play has not been tried on real consoles yet. For normal play use the [**stable version**](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4).
 
-**[Download the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.2/WrestleFestPlus-PS4-online-beta.zip)** · [All versions](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases) · [Changelog](CHANGELOG.md)
+**[Download the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.3/WrestleFestPlus-PS4-online-beta.zip)** · [All versions](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases) · [Changelog](CHANGELOG.md)
 
-For the WrestleFest Plus v3.1.5 patch as refreshed on December 31, 2026. Already have stable 0.1.1? Only the `.self` file changes. Your unlocks stay. Both cores have the same file name, so one replaces the other. The ROM works with both.
+For the WrestleFest Plus v3.1.5 patch as refreshed on December 31, 2026. Already have a stable version? Only the `.self` file changes. Your unlocks stay. Both cores have the same file name, so one replaces the other. The ROM works with both.
 
 This runs **WWF WrestleFest Plus v3.1.5**, HeyBotcha's fan expansion of the 1991 Technos arcade game, on a jailbroken PS4 with RetroArch. It has two parts:
 
@@ -19,7 +19,7 @@ WrestleFest Plus is more than a ROM hack. Its author added hardware the arcade b
 
 ## On Windows: double-click and done
 
-1. **[Download the Windows builder for the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.2/ONLINE-BETA-WrestleFestPlus-PS4-Windows-Builder.zip)**. Right-click the zip and choose **Extract All**.
+1. **[Download the Windows builder for the online beta](https://github.com/livefilesinfo-sys/wrestlefest-plus-ps4/releases/download/v0.2.0-beta.3/ONLINE-BETA-WrestleFestPlus-PS4-Windows-Builder.zip)**. Right-click the zip and choose **Extract All**.
 2. Double-click **`BUILD_FOR_PS4`** in the new folder and choose your own `wwfwfest.zip`. It finds the v3.1.5 patch in your Downloads folder, or asks for it.
 3. After about a minute the folder **`READY_FOR_PS4`** opens, with the finished package and the steps to copy it to your PS4.
 
